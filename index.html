@@ -74,6 +74,12 @@ main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) calc(64px + env(s
 .stu .who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--teal2)}
 .stu .who h3{font-size:24px}
 .cnt{font-size:14px;color:var(--mute)}
+.clsrow{display:flex;gap:8px;align-items:center;margin-bottom:10px}.clsrow select{flex:1;min-height:44px}
+.kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.kid{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:74px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.kid b{font-size:16px}.kid small{color:var(--mute);font-size:12.5px}.kid .bd{display:flex;gap:4px;flex-wrap:wrap}
+.kid .bd span{font-size:12px;padding:1px 7px;border-radius:99px;background:var(--teal2)}.kid .bd .no{background:var(--bad);color:#fff}.kid .bd .td{background:#b26a00;color:#fff}
+.kid.late{border-color:var(--bad)}
 .loan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .loan .t{line-height:1.3}.loan .d{font-size:13px;color:var(--mute)}
 .loan .d.late{color:var(--bad);font-weight:700}
@@ -158,6 +164,7 @@ code.box{display:block;padding:10px 12px;background:var(--bg);border:1px solid v
   <div class="desk">
     <div class="panel">
       <div class="step"><b>1</b><h2>학생 선택</h2></div>
+      <div class="clsrow"><label for="myCls" style="margin:0;white-space:nowrap">우리 반</label><select id="myCls" aria-label="우리 반 고르기"></select></div>
       <div class="inrow">
         <input id="stuQ" autocomplete="off" placeholder="이름 입력 또는 학생증 바코드" aria-label="학생 검색">
         <button class="cam ghost" data-cam="student" aria-label="카메라로 학생증 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -230,7 +237,9 @@ code.box{display:block;padding:10px 12px;background:var(--bg);border:1px solid v
     <input id="stuListQ" placeholder="이름·반 검색" aria-label="학생 검색">
     <button id="addStu">+ 학생 추가</button>
     <button class="ghost" id="impStu">가져오기</button>
+    <button class="ghost" id="rosterBtn">반 명단 적용</button>
   </div>
+  <div id="stuChips" class="chips"></div>
   <p id="stuSum" class="muted"></p>
   <div id="stuList"></div>
 </section>
@@ -239,7 +248,8 @@ code.box{display:block;padding:10px 12px;background:var(--bg);border:1px solid v
   <div id="loanStats" class="stats"></div>
   <div class="bar">
     <div class="chips" id="loanF" style="margin:0"><button data-f="all" class="on">대출 중 전체</button><button data-f="late">연체만</button><button data-f="soon">3일 안에 반납</button></div>
-    <button class="ghost" id="expLoan" style="margin-left:auto">CSV 내보내기</button>
+    <select id="loanCls" aria-label="반으로 보기" style="margin-left:auto;min-height:40px"></select>
+    <button class="ghost" id="expLoan">CSV 내보내기</button>
   </div>
   <div id="loanList"></div>
 </section>
@@ -458,13 +468,32 @@ function render(){
   if(S.view==='setup')fillCfg();
 }
 
+/* ---------- 반 ---------- */
+S.myCls=LS.get('lib.cls')||'';
+const clsList=()=>[...new Set([...S.students.values()].filter(s=>!s.state&&s.cls).map(s=>s.cls))].sort((a,b)=>a.localeCompare(b));
+function fillClsSelects(){
+  const cl=clsList(),key=cl.join('|');if(S._clsKey===key)return;S._clsKey=key;
+  const opts=(all)=>`<option value="">${all}</option>`+cl.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#myCls').innerHTML=opts('— 전체 (반 고르지 않음) —');$('#myCls').value=cl.includes(S.myCls)?S.myCls:'';
+  const lc=$('#loanCls');if(lc){const v=lc.value;lc.innerHTML=opts('모든 반');lc.value=cl.includes(v)?v:''}
+}
+function classGrid(c){
+  const kids=[...S.students.values()].filter(s=>!s.state&&s.cls===c).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const t0=today0();let tot=0,lt=0;
+  const cards=kids.map(s=>{const m=S.open.filter(l=>l.studentId===s.id),late=m.filter(lateDays).length,due=m.filter(l=>!lateDays(l)&&l.dueAt<t0+DAY).length;tot+=m.length;lt+=late;
+    return `<button type="button" class="kid${late?' late':''}" data-kid="${esc(s.id)}"><b>${esc(s.name)}</b>${s.note?`<small>📝 ${esc(s.note)}</small>`:''}<span class="bd"><span>${m.length}권</span>${late?`<span class="no">연체 ${late}</span>`:''}${due?`<span class="td">오늘 반납 ${due}</span>`:''}</span></button>`}).join('');
+  return `<div class="cnt">${esc(c)} · ${kids.length}명 · ${tot}권 대출 중${lt?` · <b style="color:var(--bad)">연체 ${lt}권</b>`:''}</div>${kids.length?`<div class="kids">${cards}</div>`:'<div class="empty">이 반 학생이 없어요.</div>'}`;
+}
+$('#myCls').onchange=e=>{S.myCls=e.target.value;LS.set('lib.cls',S.myCls);S.stu=null;renderStu()};
+$('#stuCard').addEventListener('click',e=>{const k=e.target.closest('[data-kid]');if(k)selectStu(k.dataset.kid)});
+
 /* ---------- desk: students ---------- */
 function stuMatches(q){
   const Q=q.trim();if(!Q)return{list:[]};
   const all=[...S.students.values()];
   const ex=all.find(s=>s.code&&s.code===Q);if(ex)return{exact:ex,list:[ex]};
   const n=norm(Q);
-  return{list:all.filter(s=>norm(s.name).includes(n)||norm(s.cls).includes(n)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,8)};
+  return{list:all.filter(s=>!s.state&&(norm(s.name).includes(n)||norm(s.cls).includes(n))).sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,8)};
 }
 function selectStu(id){S.stu=id;$('#stuQ').value='';$('#stuPick').innerHTML='';renderStu();if(matchMedia('(pointer:fine)').matches)$('#scan').focus()}
 $('#stuQ').addEventListener('input',e=>{
@@ -482,10 +511,11 @@ function loanRow(l,withStu){
 }
 function renderStu(){
   const el=$('#stuCard');const s=S.stu&&S.students.get(S.stu);
-  if(!s){S.stu=null;el.innerHTML=`<div class="empty">대출하려면 먼저 학생을 고르세요.<br>반납은 학생을 고르지 않아도 돼요.</div>`;return}
+  fillClsSelects();
+  if(!s){S.stu=null;el.innerHTML=S.myCls?classGrid(S.myCls):`<div class="empty">대출하려면 먼저 학생을 고르세요.<br>반납은 학생을 고르지 않아도 돼요.<br><br>위에서 <b>우리 반</b>을 고르면 반 아이들이 한눈에 보여요.</div>`;return}
   const mine=S.open.filter(l=>l.studentId===s.id).sort((a,b)=>a.dueAt-b.dueAt);
   const hist=el.querySelector('#hist');const keep=hist&&hist.dataset.sid===s.id?hist.innerHTML:'';
-  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div>${s.note?`<div class="cnt" style="color:var(--ink)">📝 ${esc(s.note)}</div>`:''}</div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuHist">지난 기록</button><button class="sm ghost" id="stuClear">선택 해제</button></div></div>
+  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div>${s.note?`<div class="cnt" style="color:var(--ink)">📝 ${esc(s.note)}</div>`:''}</div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuHist">지난 기록</button><button class="sm ghost" id="stuClear">${S.myCls?'← 우리 반':'선택 해제'}</button></div></div>
   ${mine.length?mine.map(l=>loanRow(l)).join(''):'<div class="empty">빌려 간 책이 없어요.</div>'}<div id="hist" data-sid="${esc(s.id)}">${keep}</div>`;
   $('#stuClear').onclick=()=>{S.stu=null;renderStu();$('#stuQ').focus()};
   $('#stuHist').onclick=()=>history_(s.id);
@@ -877,9 +907,12 @@ async function loadCopyTable(b,ls){
 
 /* ---------- students view ---------- */
 $('#stuListQ').addEventListener('input',()=>renderStudents());
+S.stuF='';
+$('#stuChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.stuF=b.dataset.f;renderStudents()};
 function renderStudents(){
-  const n=norm($('#stuListQ').value);
-  const list=[...S.students.values()].filter(s=>!n||norm(s.name).includes(n)||norm(s.cls).includes(n)||norm(s.note).includes(n)).sort((a,b)=>String(a.cls).localeCompare(String(b.cls))||String(a.name).localeCompare(String(b.name)));
+  const n=norm($('#stuListQ').value),cl=clsList(),act=[...S.students.values()].filter(s=>!s.state),ret=S.students.size-act.length;
+  $('#stuChips').innerHTML=[['','전체 '+act.length],...cl.map(c=>[c,c+' '+act.filter(s=>s.cls===c).length]),...(ret?[['__ret','퇴소 '+ret]]:[])].map(([f,t])=>`<button data-f="${esc(f)}" class="${S.stuF===f?'on':''}">${esc(t)}</button>`).join('');
+  const list=[...S.students.values()].filter(s=>(S.stuF==='__ret'?s.state:!s.state&&(!S.stuF||s.cls===S.stuF))).filter(s=>!n||norm(s.name).includes(n)||norm(s.cls).includes(n)||norm(s.note).includes(n)).sort((a,b)=>String(a.cls).localeCompare(String(b.cls))||String(a.name).localeCompare(String(b.name)));
   $('#stuSum').textContent=`학생 ${list.length}명`;
   if(!S.loaded){$('#stuList').innerHTML='<div class="empty">불러오는 중…</div>';return}
   if(!S.students.size){$('#stuList').innerHTML='<div class="empty panel">아직 등록된 학생이 없어요. “+ 학생 추가” 또는 엑셀 명단을 “가져오기” 해 주세요.</div>';return}
@@ -896,6 +929,7 @@ function editStu(id){
   <label for="sC">반</label><input id="sC" value="${esc(s.cls)}" placeholder="예: Rainbow반">
   <label for="sB">학생증 바코드 (있으면)</label><input id="sB" value="${esc(s.code)}">
   <label for="sM">메모 (읽기 레벨 등)</label><input id="sM" value="${esc(s.note||'')}" placeholder="예: 2.6-3.0">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="sR" style="width:auto;min-height:0"${s.state?' checked':''}> 퇴소 (목록과 검색에서 숨겨요. 기록은 남아요)</label>
   ${id?`<p class="muted" style="margin-top:12px">지금 ${m.length}권 대출 중</p>`:''}
   <p id="sErr" style="color:var(--bad)"></p>
   <div class="acts">${id?'<button value="desk" class="ghost left">대출 창에서 열기</button><button value="del" class="ghost" style="color:var(--bad)">삭제</button>':''}<button value="cancel" class="ghost">취소</button><button value="save">저장</button></div>`,
@@ -905,7 +939,7 @@ function editStu(id){
       if(!await ask(`${s.name} 학생을 삭제할까요?`,'삭제'))return;
       if(await act('deleteStudent',{id})){S.students.delete(id);if(S.stu===id)S.stu=null;toast('삭제했어요');render()}return}
     const name=$('#sN').value.trim();if(!name){$('#sErr').textContent='이름을 입력해 주세요.';return false}
-    try{const r=await api('saveStudent',{student:{id:id||'',name,cls:$('#sC').value.trim(),code:$('#sB').value.trim(),note:$('#sM').value.trim()}});S.students.set(r.student.id,r.student);render();toast('저장했어요')}
+    try{const r=await api('saveStudent',{student:{id:id||'',name,cls:$('#sC').value.trim(),code:$('#sB').value.trim(),note:$('#sM').value.trim(),state:$('#sR').checked?'퇴소':''}});S.students.set(r.student.id,r.student);render();toast('저장했어요')}
     catch(e){$('#sErr').textContent=e.message||'저장하지 못했어요.';return false}
   });
   if(matchMedia('(pointer:fine)').matches)setTimeout(()=>$('#sN').focus(),30);
@@ -916,12 +950,41 @@ $('#loanF').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.lf=b.d
 function renderLoans(){
   const t0=today0(),late=S.open.filter(lateDays),soon=S.open.filter(l=>!lateDays(l)&&l.dueAt<t0+4*DAY);
   $('#loanStats').innerHTML=`<div class="stat"><b>${S.open.length}</b>권 대출 중</div><div class="stat late"><b>${late.length}</b>권 연체</div><div class="stat"><b>${soon.length}</b>권 3일 안에 반납 예정</div><div class="stat"><b>${new Set(S.open.map(l=>l.studentId)).size}</b>명이 빌려 감</div>`;
-  const list=(S.lf==='late'?late:S.lf==='soon'?soon:S.open).slice().sort((a,b)=>a.dueAt-b.dueAt);
+  fillClsSelects();const lc=$('#loanCls').value,inCls=l=>!lc||(S.students.get(l.studentId)||{}).cls===lc;
+  const list=(S.lf==='late'?late:S.lf==='soon'?soon:S.open).filter(inCls).slice().sort((a,b)=>a.dueAt-b.dueAt);
   if(!S.loaded){$('#loanList').innerHTML='<div class="empty">불러오는 중…</div>';return}
   if(!list.length){$('#loanList').innerHTML='<div class="empty panel">해당하는 대출이 없어요.</div>';return}
   $('#loanList').innerHTML=`<table class="stack"><thead><tr><th>반납 예정</th><th>학생</th><th>반</th><th>AR</th><th>책</th><th class="n">권</th><th>대출일</th><th></th></tr></thead><tbody>${list.map(l=>{const d=lateDays(l);
     return `<tr><td>${d?`<span class="pill no">${d}일 연체</span> `:''}${fmt(l.dueAt)}</td><td><b>${esc(l.studentName)}</b></td><td>${esc(l.cls)}</td><td>${arTag(l.ar)}</td><td class="en">${esc(l.title)}</td><td class="n">${esc(l.copyNo)}번</td><td>${fmt(l.outAt)}</td><td class="n"><button class="sm" data-ret="${esc(l.id)}">반납</button> <button class="sm ghost" data-ext="${esc(l.id)}">연장</button></td></tr>`}).join('')}</tbody></table>`;
 }
+
+$('#loanCls').onchange=()=>renderLoans();
+
+/* ---------- 반 명단 적용 ---------- */
+function parseRoster(rows){
+  rows=rows.filter(r=>r.some(x=>String(x).trim()));if(!rows.length)return[];
+  const key=s=>String(s).toLowerCase().replace(/[\s_()\-.]/g,'');
+  const h=rows[0].map(key),ic=h.findIndex(x=>['반','class','반이름','학급'].includes(x)),inn=h.findIndex(x=>['이름','name','학생','한글이름','성명'].includes(x)),ie=h.findIndex(x=>['영어이름','englishname','english','영문이름','영어'].includes(x));const idp=h.findIndex(x=>['부','과정','department','dept'].includes(x));
+  const body=ic>=0&&inn>=0?rows.slice(1):rows,C=ic>=0?ic:0,N=inn>=0?inn:1,E=ie>=0?ie:(inn>=0?-1:2);
+  return body.map(r=>{let name=String(r[N]??'').trim(),en=E>=0?String(r[E]??'').trim():'';const m=name.match(/^(.*?)\s*\(([^)]*)\)\s*$/);if(m){name=m[1].trim();en=en||m[2].trim()}return{cls:String(r[C]??'').trim(),name,en,dept:idp>=0?String(r[idp]??'').trim():''}}).filter(x=>x.cls&&x.name);
+}
+$('#rosterBtn').onclick=()=>{let rows=[];
+  openDlg(`<h2>반 명단 적용</h2><p class="muted">새 학기에 반이 바뀌면 반 명단 엑셀(반 · 이름 · 영어이름)을 고르세요. 이름으로 기존 학생을 찾아 반만 바꾸고, 없는 아이는 새로 만들어요. 대출 기록은 그대로예요.</p>
+  <input type="file" id="roF" accept=".xlsx,.xls,.csv" aria-label="반 명단 파일"><label for="roT">또는 붙여 넣기 (반, 이름, 영어이름)</label><textarea id="roT" rows="4" placeholder="Jasmine&#9;이재율&#9;Jace"></textarea>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="roR" style="width:auto;min-height:0" checked> 명단에 없는 학생은 <b>퇴소</b>로 바꾸기 (지우지 않아요)</label>
+  <div id="roP" class="muted" style="margin-top:10px"></div><div class="acts"><button value="cancel" class="ghost">닫기</button><button value="go" id="roGo" disabled>적용하기</button></div>`,
+  async()=>{const list=parseRoster(rows),p=$('#roP');p.textContent='적용 중…';
+    try{const r=await api('applyRoster',{list,retire:$('#roR').checked});await refresh(true,true);
+      p.innerHTML=`<b>적용했어요.</b><br>찾은 학생 ${r.matched}명 (반 바뀜 ${r.moved}명) · 새로 만든 학생 ${r.added.length}명 · 퇴소로 바꾼 학생 ${r.retired}명`
+        +(r.check.length?`<br><b>이름 표기가 달라서 이렇게 맞췄어요 — 확인해 주세요:</b><br>${r.check.map(esc).join('<br>')}`:'')
+        +(r.added.length?`<br><b>새로 만든 학생:</b> ${r.added.map(esc).join(', ')}`:'')
+        +(r.retiredWithLoans.length?`<br><span style="color:var(--bad)"><b>퇴소인데 빌려 간 책이 있는 학생:</b> ${r.retiredWithLoans.map(esc).join(', ')}</span>`:'');
+      $('#roGo').style.display='none';return false}
+    catch(e){p.textContent=e.message||'적용하지 못했어요.';return false}});
+  const pv=()=>{const l=parseRoster(rows),cl=[...new Set(l.map(x=>x.cls))];$('#roGo').disabled=!l.length;$('#roP').innerHTML=l.length?`<b>${cl.length}개 반 · ${l.length}명</b><br>${cl.map(c=>`${esc(c)} ${l.filter(x=>x.cls===c).length}`).join(' · ')}`:(rows.length?'반과 이름을 읽지 못했어요. 머리글(반, 이름, 영어이름)을 확인해 주세요.':'')};
+  $('#roF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{rows=await readFile(f);if(lastWb){const n=lastWb.names.find(n=>/명단|반/.test(n))||lastWb.names[0];rows=sheetRows(lastWb.X,lastWb.wb.Sheets[n])}pv()}catch(er){$('#roP').textContent='파일을 읽지 못했어요.'}};
+  $('#roT').oninput=e=>{rows=parseCSV(e.target.value);pv()};
+};
 
 /* ---------- files ---------- */
 const csvCell=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
