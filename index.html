@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#11505c">
+<meta name="theme-color" content="#00625F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="도서관">
@@ -13,16 +13,15 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>우리 원 도서관</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f7f6f2,#121618);--card:light-dark(#ffffff,#1b2124);--ink:light-dark(#16201f,#e9eeee);--mute:light-dark(#5d6967,#9fb0b0);
---line:light-dark(#e2e0d8,#2c3538);--teal:light-dark(#11505c,#0e3f49);--teal2:light-dark(#d9ebee,#173a42);--acc:light-dark(#e2553b,#ff7a5e);
---ok:light-dark(#1d7a4a,#5fd08f);--okbg:light-dark(#e3f4ea,#163325);--warn:light-dark(#9a5b00,#f3b85a);--warnbg:light-dark(#fdf0d8,#3a2c12);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe3e1,#3d1a18)}
+:root{color-scheme:light;
+--bg:#F4F6F5;--card:#ffffff;--ink:#1E2A27;--mute:#66756F;--line:#E2E8E6;--teal:#00625F;--teal2:#E8F3F1;--acc:#008485;--ret:#A86B12;
+--ok:#00756F;--okbg:#EAF5F3;--warn:#A86B12;--warnbg:#FBF3E4;--bad:#C0392B;--badbg:#FBEDEB}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;letter-spacing:-0.01em;overflow-x:clip;-webkit-text-size-adjust:100%}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
-.en{font-family:Literata,Georgia,serif;font-weight:600}
+.en{font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;background:var(--teal);color:#fff;font-weight:500}
 button.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
@@ -144,13 +143,64 @@ code.box{display:block;padding:10px 12px;background:var(--bg);border:1px solid v
  @page{size:A4;margin:10mm}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.grid2{grid-template-columns:minmax(0,1fr)}.brand h1{font-size:20px}nav button{padding:0 12px}main{padding-top:16px}.panel{padding:16px}}
+
+/* ===== 진초록 테마 ===== */
+.top{background:var(--teal);padding:calc(0px + env(safe-area-inset-top)) max(3vw,16px) 0;align-items:stretch;min-height:56px}
+.brand{padding:10px 0;gap:10px}
+.logo{width:30px;height:30px;border-radius:8px;background:#fff;display:grid;place-items:center;flex:none}
+.brand h1{font-size:18px;font-weight:600;letter-spacing:-0.02em}
+.brand small{font-size:12px;color:#A9D6D2;opacity:1}
+nav{gap:0;align-items:stretch}
+nav button{border-radius:0;min-height:56px;padding:0 16px;color:#CFE7E4;opacity:1;font-weight:500;font-size:15px;border-bottom:3px solid transparent}
+nav button.on{background:transparent;color:#fff;font-weight:600;border-bottom-color:#7ED8CC}
+#adminBtn{border-color:rgba(255,255,255,.3);color:#E6F4F2;font-weight:500}
+body.admin #adminBtn{background:#F3C969;color:#3A2A00;border-color:#F3C969}
+button{border-radius:9px}
+input,select,textarea{border-radius:9px;border-color:#D5DEDB}
+.panel{border-radius:14px;border-color:#E3E9E7;padding:20px 22px}
+.step{display:block;margin-bottom:14px}
+.step b{display:block;width:auto;height:auto;background:none;color:var(--acc);font-size:12px;font-weight:600;letter-spacing:.06em;border-radius:0;margin-bottom:2px;text-align:left}
+.step b::before{content:"STEP "}
+.step h2{font-size:18px;font-weight:600}
+.mode{background:#EEF2F1;border:0;border-radius:10px;padding:3px}
+.mode button{font-size:16px;min-height:46px;border-radius:8px;font-weight:500;color:var(--mute)}
+.mode button.on{background:var(--teal);color:#fff;font-weight:600}
+.mode button.on[data-m=in]{background:var(--ret)}
+#scan{min-height:56px;font-size:20px;border-width:1px;border-color:#B9CBC7}
+#scan:focus{border-color:var(--teal);box-shadow:0 0 0 3px #00625F22;outline:none}
+#scanRow .cam{min-height:56px;width:56px;border-radius:9px}
+.receipt{border-radius:0 10px 10px 0;border:0;border-left:3px solid var(--line);background:#F7F9F8;min-height:100px;padding:14px 18px}
+.receipt .big{font-size:15px;font-weight:600;letter-spacing:0}
+.receipt .ttl{font-size:19px}
+.receipt.ok{background:var(--okbg);border-left-color:var(--ok)}
+.receipt.in{background:var(--warnbg);border-left-color:var(--warn)}
+.receipt.warn{background:var(--badbg);border-left-color:var(--bad)}
+.stu .who{background:#F1F6F5;border:1px solid #E1ECEA;border-radius:12px}
+.stu .who h3{font-size:22px;font-weight:600}
+.depts{display:inline-grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:1fr;gap:0;background:#EEF2F1;border-radius:10px;padding:3px;margin-bottom:10px;min-width:260px}
+.depts button{min-height:36px;font-size:14px;border:0;border-radius:8px;color:var(--mute);background:transparent;padding:0 18px}
+.depts button.on{background:#fff;color:var(--teal);font-weight:600;box-shadow:0 0 0 1px #DCE5E3}
+.clsbtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.clsbtns button{min-height:34px;padding:0 14px;border-radius:99px;border:1px solid #DCE3E1;color:#34423F;font-size:14px;font-weight:500;background:#fff}
+.clsbtns button:hover{border-color:var(--acc)}
+.clsbtns button.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.kids{gap:6px}
+.kid{background:#fff;border:1px solid #E3E9E7;border-radius:10px;padding:8px 11px}
+.kid:hover{border-color:var(--acc)}
+.kid b{font-size:14px;font-weight:600}.kid b i{font-style:normal;font-weight:400;color:var(--mute);margin-left:4px}
+.kid .bd span{background:none;padding:0;color:var(--mute);font-size:12.5px}
+.kid .bd .no{background:none;color:var(--bad);font-weight:600}.kid .bd .td{background:none;color:var(--warn);font-weight:600}
+.kid.late{border-color:#EBC3BE;background:#FDF7F6}
+.chips button.on{background:var(--teal);color:#fff}
+#adminBtn:disabled{opacity:1;cursor:default}
+#loanCls{width:auto;flex:0 0 180px;min-height:40px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="8" width="7" height="26" rx="1.5" fill="#e04f5f"/><rect x="12" y="5" width="7" height="29" rx="1.5" fill="#e8c33a"/><rect x="20" y="10" width="6" height="24" rx="1.5" fill="#5cb85c"/><rect x="27" y="7" width="7" height="27" rx="1.5" fill="#3b9ad9" transform="rotate(8 30 20)"/><rect x="2" y="34" width="36" height="3" rx="1.5" fill="#fff"/></svg>
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#00625F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2"/><path d="M8 7h6"/></svg></span>
     <div><h1 id="libName">우리 원 도서관</h1><small id="conn">연결 중…</small></div>
     <button type="button" id="adminBtn" style="margin-left:10px">🔒 원장</button>
   </div>
@@ -530,12 +580,13 @@ function fillClsSelects(){
 }
 $('#deptRow').onclick=e=>{const b=e.target.closest('[data-dept]');if(!b)return;S.myDept=b.dataset.dept;LS.set('lib.dept',S.myDept);if(S.myCls&&deptOf(S.myCls)!==S.myDept)S.myCls='';LS.set('lib.cls',S.myCls);S.stu=null;renderStu()};
 $('#clsBtns').onclick=e=>{const b=e.target.closest('[data-cls]');if(!b)return;$('#stuQ').value='';$('#stuPick').innerHTML='';S.myCls=b.dataset.cls===S.myCls?'':b.dataset.cls;LS.set('lib.cls',S.myCls);S.stu=null;renderStu()};
+const koName=n=>(String(n||'').match(/[가-힣]{2,5}/)||[''])[0];
 function classGrid(c){
   const kids=[...S.students.values()].filter(s=>!s.state&&s.cls===c).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const t0=today0();let tot=0,lt=0;
   const cards=kids.map(s=>{const m=S.open.filter(l=>l.studentId===s.id),late=m.filter(lateDays).length,due=m.filter(l=>!lateDays(l)&&l.dueAt<t0+DAY).length;tot+=m.length;lt+=late;
-    return `<button type="button" class="kid${late?' late':''}" data-kid="${esc(s.id)}"><b>${esc(s.name)}</b>${s.note?`<small>📝 ${esc(s.note)}</small>`:''}<span class="bd"><span>${m.length}권</span>${late?`<span class="no">연체 ${late}</span>`:''}${due?`<span class="td">오늘 반납 ${due}</span>`:''}</span></button>`}).join('');
-  return `<div class="cnt">${esc(c)} · ${kids.length}명 · ${tot}권 대출 중${lt?` · <b style="color:var(--bad)">연체 ${lt}권</b>`:''}</div>${kids.length?`<div class="kids">${cards}</div>`:'<div class="empty">이 반 학생이 없어요.</div>'}`;
+    return `<button type="button" class="kid${late?' late':''}" data-kid="${esc(s.id)}"><b>${esc(koName(s.name)||s.name)}${koName(s.name)?`<i>${esc(s.name.replace(koName(s.name),'').trim())}</i>`:''}</b>${s.note?`<small>${esc(s.note)}</small>`:''}<span class="bd"><span>${m.length}권</span>${late?`<span class="no">· 연체 ${late}</span>`:''}${due?`<span class="td">· 오늘 반납 ${due}</span>`:''}</span></button>`}).join('');
+  return `<div style="display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--line);padding-top:12px"><b style="font-size:16px">${esc(c)}</b><span class="cnt">${kids.length}명 · ${tot}권 대출 중</span>${lt?`<span class="cnt" style="margin-left:auto;color:var(--bad);font-weight:600">연체 ${lt}권</span>`:''}</div>${kids.length?`<div class="kids">${cards}</div>`:'<div class="empty">이 반 학생이 없어요.</div>'}`;
 }
 $('#stuCard').addEventListener('click',e=>{const k=e.target.closest('[data-kid]');if(k)selectStu(k.dataset.kid)});
 
@@ -567,7 +618,7 @@ function renderStu(){
   if(!s){S.stu=null;el.innerHTML=S.myCls?classGrid(S.myCls):`<div class="empty">대출하려면 먼저 학생을 고르세요.<br>반납은 학생을 고르지 않아도 돼요.<br><br>위에서 <b>반</b>을 누르면 반 아이들이 한눈에 보여요.</div>`;return}
   const mine=S.open.filter(l=>l.studentId===s.id).sort((a,b)=>a.dueAt-b.dueAt);
   const hist=el.querySelector('#hist');const keep=hist&&hist.dataset.sid===s.id?hist.innerHTML:'';
-  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div>${s.note?`<div class="cnt" style="color:var(--ink)">📝 ${esc(s.note)}</div>`:''}</div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuClear">${S.myCls?'↩ '+esc(S.myCls)+' 반 전체 보기':'선택 해제'}</button></div></div>
+  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div>${s.note?`<div class="cnt">읽기 레벨 메모: <b style="color:var(--ink)">${esc(s.note)}</b></div>`:''}</div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuClear">${S.myCls?'↩ '+esc(S.myCls)+' 반 전체 보기':'선택 해제'}</button></div></div>
   ${mine.length?mine.map(l=>loanRow(l)).join(''):'<div class="empty">빌려 간 책이 없어요.</div>'}
   <button class="ghost" id="stuHist" style="width:100%;margin-top:10px">${keep?'지난 기록 접기 ▴':'지난 기록 보기 ▾'}</button><div id="hist" data-sid="${esc(s.id)}">${keep}</div>`;
   $('#stuClear').onclick=()=>{S.stu=null;renderStu();$('#stuQ').focus()};
@@ -1013,7 +1064,7 @@ function renderLoans(){
   if(!S.loaded){$('#loanList').innerHTML='<div class="empty">불러오는 중…</div>';return}
   if(!list.length){$('#loanList').innerHTML='<div class="empty panel">해당하는 대출이 없어요.</div>';return}
   $('#loanList').innerHTML=`<table class="stack"><thead><tr><th>반납 예정</th><th>학생</th><th>반</th><th>AR</th><th>책</th><th class="n">권</th><th>대출일</th><th></th></tr></thead><tbody>${list.map(l=>{const d=lateDays(l);
-    return `<tr><td>${d?`<span class="pill no">${d}일 연체</span> `:''}${fmt(l.dueAt)}</td><td><b>${esc(l.studentName)}</b></td><td>${esc(l.cls)}</td><td>${arTag(l.ar)}</td><td class="en">${esc(l.title)}</td><td class="n">${esc(l.copyNo)}번</td><td>${fmt(l.outAt)}</td><td class="n"><button class="sm" data-ret="${esc(l.id)}">반납</button> <button class="sm ghost" data-ext="${esc(l.id)}">연장</button></td></tr>`}).join('')}</tbody></table>`;
+    return `<tr><td>${d?`<span class="pill no">${d}일 연체</span> `:''}${fmt(l.dueAt)}</td><td><b>${esc(l.studentName)}</b></td><td>${esc((S.students.get(l.studentId)||{}).cls||l.cls)}</td><td>${arTag(l.ar)}</td><td class="en">${esc(l.title)}</td><td class="n">${esc(l.copyNo)}번</td><td>${fmt(l.outAt)}</td><td class="n"><button class="sm" data-ret="${esc(l.id)}">반납</button> <button class="sm ghost" data-ext="${esc(l.id)}">연장</button></td></tr>`}).join('')}</tbody></table>`;
 }
 
 $('#loanCls').onchange=()=>renderLoans();
