@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11505c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="도서관">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>우리 원 도서관</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f6f2,#121618);--card:light-dark(#ffffff,#1b2124);--ink:light-dark(#16201f,#e9eeee);--mute:light-dark(#5d6967,#9fb0b0);
+--line:light-dark(#e2e0d8,#2c3538);--teal:light-dark(#11505c,#0e3f49);--teal2:light-dark(#d9ebee,#173a42);--acc:light-dark(#e2553b,#ff7a5e);
+--ok:light-dark(#1d7a4a,#5fd08f);--okbg:light-dark(#e3f4ea,#163325);--warn:light-dark(#9a5b00,#f3b85a);--warnbg:light-dark(#fdf0d8,#3a2c12);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe3e1,#3d1a18)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.en{font-family:Literata,Georgia,serif;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;background:var(--teal);color:#fff;font-weight:500}
+button.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button.danger{background:var(--bad);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.muted{color:var(--mute);font-size:14px}
+.top{background:var(--teal);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:12px}
+.brand h1{font-size:24px;font-weight:700}
+.brand small{display:block;font-size:13px;opacity:.85}
+.brand small.bad{color:#ffd2c8;opacity:1}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:transparent;color:#fff;opacity:.8;border-radius:10px 10px 0 0;padding:0 18px}
+nav button.on{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) calc(64px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr)}}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.step b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal2);color:var(--ink);font-size:14px}
+.step h2{font-size:19px}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.mode button{background:transparent;color:var(--ink);font-size:18px;min-height:52px}
+.mode button.on{background:var(--teal);color:#fff;font-weight:700}
+.mode button.on[data-m=in]{background:var(--acc)}
+.inrow{display:flex;gap:8px}
+.inrow input{flex:1}
+.cam{flex:none;width:56px;padding:0;display:grid;place-items:center}
+.cam svg{width:26px;height:26px}
+#scan{min-height:64px;font-size:22px;border-width:2px;border-color:var(--teal)}
+#scanRow .cam{min-height:64px;width:64px}
+.receipt{margin-top:16px;border-radius:14px;padding:18px 20px;min-height:120px;background:var(--bg);border:1px dashed var(--line);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.receipt .big{font-size:26px;font-weight:700;line-height:1.2}
+.receipt .ttl{font-size:21px}
+.receipt.ok{background:var(--okbg);border:0}.receipt.ok .big{color:var(--ok)}
+.receipt.in{background:var(--warnbg);border:0}.receipt.in .big{color:var(--warn)}
+.receipt.warn{background:var(--badbg);border:0}.receipt.warn .big{color:var(--bad)}
+.receipt.busy .big{color:var(--mute)}
+.picks{display:grid;gap:6px;margin-top:10px}
+.picks button{background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:left;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:flex-start;font-weight:400;flex-wrap:wrap}
+.picks button:hover{border-color:var(--teal)}
+.ar{display:inline-grid;place-items:center;min-width:42px;height:26px;padding:0 6px;border-radius:6px;background:var(--c);color:#fff;font-size:14px;font-weight:700;flex:none;text-shadow:0 1px 1px #0004}
+.stu{margin-top:14px}
+.stu .who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--teal2)}
+.stu .who h3{font-size:24px}
+.cnt{font-size:14px;color:var(--mute)}
+.loan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.loan .t{line-height:1.3}.loan .d{font-size:13px;color:var(--mute)}
+.loan .d.late{color:var(--bad);font-weight:700}
+.loan .b{display:flex;gap:6px}
+.empty{padding:28px 12px;text-align:center;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar input{flex:1 1 220px;width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);display:flex;gap:6px;align-items:center}
+.chips button i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.chips button.on{border-color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;flex:1 1 150px}
+.stat b{display:block;font-size:32px;line-height:1.1}
+.stat.late b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500;background:var(--bg)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--teal2)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.no{background:var(--badbg);color:var(--bad)}.pill.mid{background:var(--warnbg);color:var(--warn)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.acts .left{margin-right:auto}
+dialog{border:0;border-radius:18px;padding:22px;width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:21px;margin-bottom:6px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+.chk input{width:auto;min-height:0}
+.sec{margin-top:20px}.sec h2{font-size:20px;margin-bottom:8px}
+code.box{display:block;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:13px;overflow-wrap:anywhere;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}#toast.bad{background:var(--bad);color:#fff}
+/* first-run */
+#gate{position:fixed;inset:0;z-index:20;background:var(--teal);display:none;place-items:center;padding:20px;overflow:auto}
+#gate.on{display:grid}
+#gate .panel{width:min(480px,100%)}
+#gate h2{font-size:24px;margin-bottom:4px}
+/* camera */
+#camBox{position:fixed;inset:0;z-index:25;background:#000;display:none;flex-direction:column}
+#camBox.on{display:flex}
+#camHead{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#fff;gap:10px}
+#camHead b{font-size:18px}
+#reader{flex:1;position:relative;overflow:hidden}
+#reader video{width:100%!important;height:100%!important;object-fit:cover}
+#camMsg{padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#111;color:#fff;min-height:96px}
+#camMsg .big{font-size:20px;font-weight:700}
+#camMsg.ok .big{color:#7ee2a8}#camMsg.in .big{color:#ffc56b}#camMsg.warn .big{color:#ff9a8f}
+#camMsg .picks button{background:#222;color:#fff;border-color:#444}
+#camMsg button.ghost{color:#fff;border-color:#777;background:#222}
+#camMsg .big{font-size:24px}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block}
+ #print .g{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+ #print .l{border:1px dashed #bbb;padding:2mm;height:30mm;overflow:hidden;break-inside:avoid;text-align:center;font:11px sans-serif;color:#000}
+ #print .t{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#print svg{max-width:100%}
+ @page{size:A4;margin:10mm}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.grid2{grid-template-columns:minmax(0,1fr)}.brand h1{font-size:20px}nav button{padding:0 12px}main{padding-top:16px}.panel{padding:16px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="8" width="7" height="26" rx="1.5" fill="#e04f5f"/><rect x="12" y="5" width="7" height="29" rx="1.5" fill="#e8c33a"/><rect x="20" y="10" width="6" height="24" rx="1.5" fill="#5cb85c"/><rect x="27" y="7" width="7" height="27" rx="1.5" fill="#3b9ad9" transform="rotate(8 30 20)"/><rect x="2" y="34" width="36" height="3" rx="1.5" fill="#fff"/></svg>
+    <div><h1 id="libName">우리 원 도서관</h1><small id="conn">연결 중…</small></div>
+  </div>
+  <nav id="tabs">
+    <button data-v="desk" class="on">대출·반납</button>
+    <button data-v="books">도서</button>
+    <button data-v="inv">재고 조사</button>
+    <button data-v="students">학생</button>
+    <button data-v="loans">대출 현황</button>
+    <button data-v="setup">설정</button>
+  </nav>
+</header>
+
+<main>
+<section id="v-desk" class="view on">
+  <div class="desk">
+    <div class="panel">
+      <div class="step"><b>1</b><h2>학생 선택</h2></div>
+      <div class="inrow">
+        <input id="stuQ" autocomplete="off" placeholder="이름 입력 또는 학생증 바코드" aria-label="학생 검색">
+        <button class="cam ghost" data-cam="student" aria-label="카메라로 학생증 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      </div>
+      <div id="stuPick" class="picks"></div>
+      <div id="stuCard" class="stu"></div>
+    </div>
+    <div class="panel">
+      <div class="step"><b>2</b><h2>책 스캔</h2></div>
+      <div class="mode"><button data-m="out" class="on">대출</button><button data-m="in">반납</button></div>
+      <div class="inrow" id="scanRow">
+        <input id="scan" autocomplete="off" placeholder="바코드 또는 제목" aria-label="책 바코드 또는 제목">
+        <button class="cam" data-cam="book" aria-label="카메라로 책 바코드 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      </div>
+      <div id="scanPick" class="picks"></div>
+      <div id="scanMsg" class="receipt"><div class="muted">같은 책이 여러 권이어도 같은 바코드를 그대로 찍으면 돼요. 남은 권이 있으면 다음 권이 자동으로 대출돼요. 핸드폰에서는 카메라 버튼을 누르고 바코드를 비추세요.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-books" class="view">
+  <div class="bar">
+    <input id="bookQ" placeholder="제목·저자·바코드 검색" aria-label="도서 검색">
+    <button id="addBook">+ 책 추가</button>
+    <button class="ghost" id="impBook">가져오기</button>
+    <button class="ghost" id="expBook">CSV 내보내기</button>
+  </div>
+  <div id="arChips" class="chips"></div>
+  <p id="bookSum" class="muted"></p>
+  <div id="bookList"></div>
+</section>
+
+<section id="v-inv" class="view">
+  <div class="desk">
+    <div class="panel">
+      <div class="step"><b>1</b><h2>책 세기</h2></div>
+      <p class="muted" style="margin-top:0">책을 한 권씩 카메라에 비추면 그 책의 권수가 1씩 올라가요. 같은 책 다음 권을 찍을 땐 <b>책을 카메라에서 잠깐 뗐다가</b> 다시 비추세요.</p>
+      <button id="invCam" style="width:100%;min-height:60px;font-size:19px;display:flex;gap:10px;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>카메라로 세기 시작</button>
+      <label for="invIn">바코드가 안 읽히면 직접 입력 (스캐너도 돼요)</label>
+      <input id="invIn" autocomplete="off" placeholder="바코드 숫자 또는 제목">
+      <div id="invPick" class="picks"></div>
+      <div id="invLast" class="receipt"><div class="muted">찍은 책이 여기에 크게 보여요. 잘못 세었으면 −1을 누르세요.</div></div>
+    </div>
+    <div class="panel">
+      <div class="step"><b>2</b><h2>진행 상황</h2></div>
+      <div id="invStats" class="stats" style="margin-bottom:8px"></div>
+      <div id="invBar" style="height:10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--ok)"></i></div>
+      <p class="muted" id="invBarTxt" style="margin:6px 0 0"></p>
+      <div class="acts" style="justify-content:flex-start">
+        <button class="ghost" id="invXlsx">결과 엑셀 받기</button>
+        <button id="invApply">센 권수를 도서 목록에 반영</button>
+        <button class="ghost" id="invReset" style="color:var(--bad)">새로 시작</button>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="bar">
+      <div class="chips" id="invF" style="margin:0">
+        <button data-f="done" class="on">센 책</button><button data-f="multi">2권 이상</button><button data-f="todo">아직 안 센 책</button><button data-f="unknown">목록에 없는 바코드</button>
+      </div>
+      <input id="invQ" placeholder="제목·바코드 검색" aria-label="재고 목록 검색" style="flex:1 1 200px">
+    </div>
+    <div id="invChips" class="chips"></div>
+    <div id="invList"></div>
+  </div>
+</section>
+
+<section id="v-students" class="view">
+  <div class="bar">
+    <input id="stuListQ" placeholder="이름·반 검색" aria-label="학생 검색">
+    <button id="addStu">+ 학생 추가</button>
+    <button class="ghost" id="impStu">가져오기</button>
+  </div>
+  <p id="stuSum" class="muted"></p>
+  <div id="stuList"></div>
+</section>
+
+<section id="v-loans" class="view">
+  <div id="loanStats" class="stats"></div>
+  <div class="bar">
+    <div class="chips" id="loanF" style="margin:0"><button data-f="all" class="on">대출 중 전체</button><button data-f="late">연체만</button><button data-f="soon">3일 안에 반납</button></div>
+    <button class="ghost" id="expLoan" style="margin-left:auto">CSV 내보내기</button>
+  </div>
+  <div id="loanList"></div>
+</section>
+
+<section id="v-setup" class="view">
+  <form id="cfgF" class="panel" style="max-width:600px">
+    <h2>기본 설정</h2>
+    <label for="cName">도서관 이름</label><input id="cName" maxlength="40">
+    <div class="grid2">
+      <div><label for="cDays">대출 기간 (일)</label><input id="cDays" type="number" min="1" max="120"></div>
+      <div><label for="cMax">1인당 최대 권수</label><input id="cMax" type="number" min="1" max="50"></div>
+    </div>
+    <div class="acts"><button>저장</button></div>
+  </form>
+  <div class="sec panel" style="max-width:600px">
+    <h2>선생님 초대</h2>
+    <p class="muted">이 링크를 선생님께 보내 주세요. 링크를 열고 PIN만 넣으면 바로 쓸 수 있어요. PIN은 따로 알려 주세요(링크에는 들어 있지 않아요).</p>
+    <code class="box" id="invite"></code>
+    <div class="acts" style="justify-content:flex-start"><button class="ghost" id="copyInvite">초대 링크 복사</button></div>
+  </div>
+  <div class="sec panel" style="max-width:600px">
+    <h2>Clib 자료 옮기기</h2>
+    <p class="muted">Clib 백업 파일을 변환한 <b>Clib_옮기기.xlsx</b>를 고르세요. 학생(읽기 레벨 메모 포함), 지금 빌려 간 책, 예전에 읽은 책 기록이 들어가요. 먼저 도서 목록(엑셀)을 가져온 다음에 하세요. 같은 파일을 다시 가져와도 겹치지 않아요.</p>
+    <input type="file" id="clibF" accept=".xlsx" aria-label="Clib 옮기기 파일 선택">
+    <div id="clibP" class="muted" style="margin-top:8px"></div>
+    <div class="acts" style="justify-content:flex-start"><button id="clibGo" disabled>옮기기</button></div>
+    <h3 style="font-size:16px;margin:18px 0 4px">테스트를 끝낼 때</h3>
+    <p class="muted">대출기록과 Clib에서 옮긴 지난 기록을 모두 지워요. 책과 학생은 그대로 남아요. 실제로 쓰기 시작하는 날, 이걸 누른 뒤 그날 받은 Clib 파일로 다시 옮기세요.</p>
+    <div class="acts" style="justify-content:flex-start"><button class="ghost" id="clearLoans" style="color:var(--bad)">대출 기록 모두 비우기</button></div>
+  </div>
+  <div class="sec panel" style="max-width:600px">
+    <h2>이 기기</h2>
+    <p class="muted">모든 데이터는 원장님 구글 시트(도서·학생·대출기록 시트)에 저장돼요. 시트를 직접 열어 확인할 수 있고, 시트의 “버전 기록”으로 예전 상태를 되돌릴 수도 있어요. PIN을 바꾸려면 시트의 “설정” 시트에서 pin 값을 고치세요.</p>
+    <p class="muted">핸드폰에서는 브라우저 메뉴의 <b>홈 화면에 추가</b>를 누르면 어플처럼 아이콘이 생겨요.</p>
+    <div class="acts" style="justify-content:flex-start"><button class="ghost" id="reload">지금 새로고침</button><button class="ghost" id="logout" style="color:var(--bad)">이 기기에서 로그아웃</button></div>
+  </div>
+</section>
+</main>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <form class="panel" id="gateF">
+    <h2 id="gTitle">도서관 시작하기</h2>
+    <p class="muted" id="gHelp">원장님께 받은 PIN을 입력하세요.</p>
+    <div id="gUrlBox"><label for="gUrl">서버 주소 (구글 Apps Script 웹 앱 URL)</label><input id="gUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <label for="gPin">PIN</label><input id="gPin" inputmode="numeric" autocomplete="off" type="password">
+    <p id="gErr" style="color:var(--bad);min-height:1.5em;margin:8px 0 0"></p>
+    <div class="acts"><button id="gGo">시작</button></div>
+  </form>
+</div>
+
+<div id="camBox" aria-modal="true" role="dialog" aria-label="카메라 스캔">
+  <div id="camHead"><b id="camTitle">바코드를 비추세요</b><button class="ghost" id="camClose" style="color:#fff;border-color:#fff6">닫기</button></div>
+  <div id="reader"></div>
+  <div id="camMsg"><div class="muted" style="color:#bbb">바코드를 네모 칸 안에 맞춰 주세요. 연속으로 찍을 수 있어요.</div></div>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<div id="print"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+const AR_C=['#8a96a3','#e04f5f','#ee8433','#d9b21f','#4fae5a','#2f8fd0','#6b5bd2','#a0527f'];
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const S={url:LS.get('lib.url')||'',pin:LS.get('lib.pin')||'',books:new Map(),students:new Map(),open:[],cfg:{name:'우리 원 도서관',days:14,max:3},
+  mode:'out',stu:null,arF:'all',lf:'all',loaded:false,picks:[],view:'desk',busy:0,lastSync:0,ver:0,
+  idx:new Map(),inv:new Map(),invPending:new Map(),invF:'done',invAr:'all',invLimit:200,bookLimit:200,invLastKey:''};
+/* 바코드 규칙: 5자리 = 원래 책, 6자리 = 앞 5자리 책의 n번째 권 (예: 080502 = 08050의 2번째 권). 하이픈 형식(08050-2)도 같은 뜻.
+   앞의 0은 무시('04621' = '4621'). ISBN처럼 하이픈이 여러 개면 권 번호로 보지 않아요. */
+const parseCode=s=>{const t=String(s??'').trim().toUpperCase().replace(/\s/g,'');let base=t,copy=0,m;
+  if(/^\d{6}$/.test(t)){base=t.slice(0,5);copy=+t[5]}else if((m=t.match(/^([^-]+)-(\d{1,2})$/))){base=m[1];copy=+m[2]}else base=t.replace(/-/g,'');
+  return{base,copy:copy>=2?copy:0}};
+const ccList=b=>String(b&&b.cc||'').split(/[,\s]+/).map(Number).filter(n=>n>=2);
+const condMap=b=>{const o={};String(b&&b.cond||'').split(/[,\s]+/).forEach(p=>{const m=p.match(/^(\d+):(worn|dmg)$/);if(m)o[+m[1]]=m[2]});return o};
+const copyCode=(b,i)=>{const base=parseCode(b.bc||'').base;return i>1?base+i:base};
+const bkey=s=>parseCode(s).base.replace(/^0+(?=.)/,'');
+function reindex(){S.idx=new Map();for(const b of S.books.values()){if(b.bc)S.idx.set(bkey(b.bc),b);if(b.isbn&&!S.idx.has(bkey(b.isbn)))S.idx.set(bkey(b.isbn),b)}}
+
+const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
+const ymd=t=>{if(!t)return'';const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return +d};
+const endOf=t=>{const d=new Date(t);d.setHours(23,59,59,0);return +d};
+const lateDays=l=>Math.max(0,Math.ceil((today0()-endOf(l.dueAt))/DAY));
+const norm=s=>String(s??'').toLowerCase().replace(/\s+/g,' ').trim();
+const band=a=>(a===null||a===undefined||a===''||isNaN(a))?-1:Math.min(7,Math.max(0,Math.floor(+a)));
+const arTag=a=>{const b=band(a);return `<span class="ar" style="--c:${b<0?'#9aa3ab':AR_C[b]}">${b<0?'–':esc((+a).toFixed(1))}</span>`};
+const openOf=id=>S.open.filter(l=>l.bookId===id);
+const avail=b=>(b.n||0)-openOf(b.id).length;
+const sortBooks=a=>a.sort((x,y)=>(x.ar??99)-(y.ar??99)||String(x.title).localeCompare(String(y.title)));
+
+let tt;function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',bad?5000:2500)}
+function setConn(m,bad){const c=$('#conn');c.textContent=m;c.className=bad?'bad':''}
+
+/* ---------- server ---------- */
+async function api(action,data,opt={}){
+  if(!S.url)throw{error:'nourl'};
+  S.busy++;
+  try{
+    const res=await fetch(S.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:opt.pin??S.pin,action,...(data||{})}),redirect:'follow'});
+    let j;try{j=await res.json()}catch(e){throw{error:'net',message:'서버 응답을 읽지 못했어요. 서버 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'}}
+    if(j.state)applyState(j.state);
+    else{
+      if(j.open){S.open=j.open;S.lastSync=Date.now()}
+      if(j.inv)applyInv(j.inv);
+      if(j.cfg)S.cfg={...S.cfg,...j.cfg};
+      if(j.ver!==undefined&&j.verBefore!==undefined){if(j.verBefore===S.ver)S.ver=j.ver;else setTimeout(()=>refresh(true,true),50)}
+      if(j.open||j.inv||j.cfg)render();
+    }
+    if(!j.ok){
+      if((j.error==='pin'||j.error==='locked')&&!opt.pin){showGate(j.message)}
+      throw j;
+    }
+    return j;
+  }catch(e){
+    if(e&&e.error)throw e;
+    throw{error:'net',message:'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'};
+  }finally{S.busy--}
+}
+function applyState(st){
+  S.books=new Map((st.books||[]).map(b=>[b.id,b]));
+  S.students=new Map((st.students||[]).map(s=>[s.id,s]));
+  S.open=st.open||[];
+  if(st.cfg)S.cfg={...S.cfg,...st.cfg};
+  if(st.ver!==undefined)S.ver=st.ver;
+  reindex();
+  applyInv(st.inv||[]);
+  S.loaded=true;S.lastSync=Date.now();
+  setConn('연결됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준');
+  render();
+}
+/* 서버의 재고 숫자를 받되, 이 기기에서 아직 보내는 중인 숫자는 덮어쓰지 않아요 */
+function applyInv(list){
+  const m=new Map();
+  for(const r of list)m.set(bkey(r.bc),{bc:r.bc,count:r.count,at:r.at,title:r.title||''});
+  for(const [k,p] of S.invPending)if(p>0){const cur=S.inv.get(k);if(cur)m.set(k,cur);else m.delete(k)}
+  S.inv=m;
+}
+/* 평소에는 가벼운 sync만, 책·학생이 바뀌었을 때만 전체를 다시 받아요 */
+async function refresh(quiet,full){
+  if(!S.url||!S.pin)return;
+  if(S.busy&&!full)return;
+  try{
+    if(full||!S.loaded){await api('load');return}
+    const j=await api('sync');S.lastSync=Date.now();
+    if(j.ver!==S.ver)await api('load');
+    else setConn('연결됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준');
+  }catch(e){if(!quiet)toast(e.message||'불러오지 못했어요',1);setConn(e.message||'연결 안 됨',1)}
+}
+async function act(action,data){
+  try{return await api(action,data)}catch(e){if(e.error!=='pin')toast(e.message||'처리하지 못했어요',1);return null}
+}
+setInterval(()=>{if(document.visibilityState==='visible'&&!$('#camBox').classList.contains('on')&&Date.now()-S.lastSync>25000)refresh(true)},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-S.lastSync>5000)refresh(true)});
+
+/* ---------- first run / pin ---------- */
+function showGate(err){
+  $('#gate').classList.add('on');
+  $('#gUrlBox').style.display=S.url?'none':'block';
+  $('#gHelp').textContent=S.url?'원장님께 받은 PIN을 입력하세요.':'처음 한 번만 설정하면 돼요. 서버 주소와 PIN을 넣어 주세요.';
+  $('#gErr').textContent=err||'';
+  setTimeout(()=>(S.url?$('#gPin'):$('#gUrl')).focus(),50);
+}
+$('#gateF').onsubmit=async e=>{
+  e.preventDefault();
+  const url=($('#gUrlBox').style.display!=='none'&&$('#gUrl').value.trim()?$('#gUrl').value:S.url).trim(),pin=$('#gPin').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){$('#gErr').textContent='서버 주소는 https://script.google.com/… 으로 시작해야 해요.';$('#gUrlBox').style.display='block';return}
+  if(!pin){$('#gErr').textContent='PIN을 입력해 주세요.';return}
+  $('#gGo').disabled=true;$('#gErr').textContent='확인 중…';
+  const keep=S.url;S.url=url;
+  try{await api('load',{}, {pin});S.pin=pin;LS.set('lib.url',url);LS.set('lib.pin',pin);$('#gate').classList.remove('on');$('#gPin').value='';toast('연결됐어요');render();if(S.view==='desk')$('#stuQ').focus()}
+  catch(er){S.url=keep;$('#gErr').textContent=er.message||'연결하지 못했어요.';if(er.error==='net'){$('#gUrlBox').style.display='block';$('#gUrl').value=url}}
+  finally{$('#gGo').disabled=false}
+};
+$('#logout').onclick=async()=>{if(!await ask('이 기기에서 로그아웃할까요? 다시 쓰려면 PIN을 입력해야 해요.','로그아웃'))return;LS.del('lib.pin');S.pin='';showGate()};
+$('#reload').onclick=()=>refresh();
+
+/* ---------- dialog ---------- */
+const dlg=$('#dlg');
+function openDlg(html,onSubmit){
+  dlg.innerHTML=`<form id="df" novalidate>${html}</form>`;
+  const f=$('#df');
+  f.onsubmit=async e=>{e.preventDefault();const a=e.submitter?e.submitter.value:'';
+    if(a==='cancel'){dlg.close();return}
+    const bt=e.submitter;if(bt)bt.disabled=true;
+    try{const r=await onSubmit(f,a);if(r!==false)dlg.close()}catch(err){}finally{if(bt)bt.disabled=false}};
+  if(!dlg.open)dlg.showModal();
+  return f;
+}
+function ask(text,yes){return new Promise(res=>{let done=false;
+  openDlg(`<h2>${esc(text)}</h2><div class="acts"><button value="cancel" class="ghost">취소</button><button value="ok" class="danger">${esc(yes||'확인')}</button></div>`,()=>{done=true;res(true)});
+  dlg.addEventListener('close',()=>{if(!done)res(false)},{once:true})})}
+
+/* ---------- routing ---------- */
+function show(v){
+  if(!['desk','books','inv','students','loans','setup'].includes(v))v='desk';
+  S.view=v;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  render();
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+function render(){
+  $('#libName').textContent=S.cfg.name||'우리 원 도서관';
+  document.title=S.cfg.name||'우리 원 도서관';
+  renderStu();
+  if(S.view==='books')renderBooks();
+  if(S.view==='inv')renderInv();
+  if(S.view==='students')renderStudents();
+  if(S.view==='loans')renderLoans();
+  if(S.view==='setup')fillCfg();
+}
+
+/* ---------- desk: students ---------- */
+function stuMatches(q){
+  const Q=q.trim();if(!Q)return{list:[]};
+  const all=[...S.students.values()];
+  const ex=all.find(s=>s.code&&s.code===Q);if(ex)return{exact:ex,list:[ex]};
+  const n=norm(Q);
+  return{list:all.filter(s=>norm(s.name).includes(n)||norm(s.cls).includes(n)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,8)};
+}
+function selectStu(id){S.stu=id;$('#stuQ').value='';$('#stuPick').innerHTML='';renderStu();if(matchMedia('(pointer:fine)').matches)$('#scan').focus()}
+$('#stuQ').addEventListener('input',e=>{
+  const {list}=stuMatches(e.target.value);
+  $('#stuPick').innerHTML=e.target.value.trim()&&!list.length?'<div class="muted">찾는 학생이 없어요. 학생 탭에서 추가해 주세요.</div>':
+    list.map(s=>`<button data-id="${esc(s.id)}"><b>${esc(s.name)}</b><span class="muted">${esc(s.cls)}</span><span class="muted" style="margin-left:auto">${S.open.filter(l=>l.studentId===s.id).length}권 대출 중</span></button>`).join('');
+});
+$('#stuQ').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const m=stuMatches(e.target.value);if(m.exact)selectStu(m.exact.id);else if(m.list.length===1)selectStu(m.list[0].id)});
+$('#stuPick').onclick=e=>{const b=e.target.closest('button');if(b)selectStu(b.dataset.id)};
+
+function loanRow(l,withStu){
+  const late=lateDays(l);
+  return `<div class="loan">${arTag(l.ar)}<div><div class="t en">${esc(l.title)}</div><div class="d${late?' late':''}">${withStu?esc(l.studentName)+' · ':''}${esc(l.copyNo)}번 권 · ${fmt(l.outAt)} 대출 · ${late?`${late}일 연체 (${fmt(l.dueAt)}까지)`:fmt(l.dueAt)+'까지'}</div></div>
+  <div class="b"><button class="sm" data-ret="${esc(l.id)}">반납</button><button class="sm ghost" data-ext="${esc(l.id)}">연장</button></div></div>`;
+}
+function renderStu(){
+  const el=$('#stuCard');const s=S.stu&&S.students.get(S.stu);
+  if(!s){S.stu=null;el.innerHTML=`<div class="empty">대출하려면 먼저 학생을 고르세요.<br>반납은 학생을 고르지 않아도 돼요.</div>`;return}
+  const mine=S.open.filter(l=>l.studentId===s.id).sort((a,b)=>a.dueAt-b.dueAt);
+  const hist=el.querySelector('#hist');const keep=hist&&hist.dataset.sid===s.id?hist.innerHTML:'';
+  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div>${s.note?`<div class="cnt" style="color:var(--ink)">📝 ${esc(s.note)}</div>`:''}</div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuHist">지난 기록</button><button class="sm ghost" id="stuClear">선택 해제</button></div></div>
+  ${mine.length?mine.map(l=>loanRow(l)).join(''):'<div class="empty">빌려 간 책이 없어요.</div>'}<div id="hist" data-sid="${esc(s.id)}">${keep}</div>`;
+  $('#stuClear').onclick=()=>{S.stu=null;renderStu();$('#stuQ').focus()};
+  $('#stuHist').onclick=()=>history_(s.id);
+}
+async function history_(sid){
+  const h=$('#hist');h.innerHTML='<p class="muted">불러오는 중…</p>';
+  const r=await act('history',{studentId:sid});
+  if(!r){h.innerHTML='<p class="muted">기록을 불러오지 못했어요.</p>';return}
+  const box=$('#hist');if(!box)return;
+  box.innerHTML=`<h3 style="font-size:16px;margin:16px 0 4px">지난 기록 ${r.total}건</h3>`+(r.rows.length?r.rows.map(l=>`<div class="loan">${arTag(l.ar)}<div><div class="t en">${esc(l.title)}</div><div class="d">${l.clib?`${ymd(l.outAt)} 대출 · Clib 기록`:`${ymd(l.outAt)} → ${ymd(l.inAt)}`}</div></div><span></span></div>`).join(''):'<p class="muted">아직 반납한 책이 없어요.</p>');
+}
+document.addEventListener('click',async e=>{
+  const r=e.target.closest('[data-ret]'),x=e.target.closest('[data-ext]');
+  if(r){const l=S.open.find(o=>o.id===r.dataset.ret);if(l){r.disabled=true;await retLoan(l)}}
+  if(x){const l=S.open.find(o=>o.id===x.dataset.ext);if(l){x.disabled=true;await extend(l);x.disabled=false}}
+});
+
+/* ---------- desk: books ---------- */
+document.querySelector('.mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+function setMode(m){S.mode=m;document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#scanPick').innerHTML='';$('#scan').placeholder=m==='out'?'바코드 또는 제목':'반납할 책 바코드 또는 제목';if(matchMedia('(pointer:fine)').matches)$('#scan').focus()}
+
+function findBook(q){
+  const Q=q.trim();if(!Q)return{hits:[]};
+  const pc=parseCode(Q),all=[...S.books.values()];
+  /* 프로그램 코드(B1234X) 또는 책 바코드: 6자리(080502)면 같은 책의 몇 번째 권인지까지 알아내요 */
+  const byCode=all.find(b=>b.code===pc.base);
+  if(byCode)return{hits:[byCode],copy:pc.copy||0,exact:1};
+  const k=bkey(Q);
+  const ex=all.filter(b=>(b.bc&&bkey(b.bc)===k)||(b.isbn&&bkey(b.isbn)===k));
+  if(ex.length){
+    /* 6자리는 그 권 그대로, 5자리는 라벨이 없는 권 중에서 서버가 배정해요 */
+    return{hits:ex,exact:1,copy:pc.copy};
+  }
+  const n=norm(Q);
+  return{hits:sortBooks(all.filter(b=>norm(b.title).includes(n)||norm(b.author).includes(n))).slice(0,10)};
+}
+/* receipt goes to the desk and, while the camera is open, to the camera panel too */
+function msg(kind,big,rest){
+  const html=`<div class="big">${esc(big)}</div>${rest||''}`;
+  const el=$('#scanMsg');el.className='receipt '+kind;el.innerHTML=html;
+  if(cam.on&&cam.target==='book'){const c=$('#camMsg');c.className=kind;c.innerHTML=html}
+}
+function setPicks(items){
+  S.picks=items.map(i=>i.fn);
+  const html=items.map((i,k)=>`<button data-k="${k}">${i.html}</button>`).join('');
+  $('#scanPick').innerHTML=html;
+  if(cam.on&&cam.target==='book'){const c=$('#camMsg');c.insertAdjacentHTML('beforeend',`<div class="picks" id="camPicks">${html}</div>`)}
+}
+function clearPicks(){$('#scanPick').innerHTML='';const c=$('#camPicks');if(c)c.remove();S.picks=[]}
+const onPick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const fn=S.picks[+b.dataset.k];clearPicks();if(fn)fn()};
+$('#scanPick').onclick=onPick;$('#camMsg').onclick=onPick;
+
+async function handleBook(q){
+  clearPicks();
+  if(!S.loaded)return msg('warn','아직 목록을 불러오는 중이에요','');
+  const r=findBook(q);
+  const go=(b,c)=>S.mode==='out'?doLoan(b,c):doReturn(b,c);
+  if(r.exact&&r.hits.length===1)return go(r.hits[0],r.copy);
+  if(!r.hits.length)return msg('warn','찾는 책이 없어요',`<div>“${esc(q.trim())}” — 도서 탭에서 책을 등록하거나 바코드를 확인해 주세요.</div>`);
+  msg('',r.exact?'같은 바코드의 책이 여러 개예요':'어떤 책인가요?','<div class="muted">아래에서 골라 주세요.</div>');
+  setPicks(r.hits.map(b=>({html:`${arTag(b.ar)}<span class="en">${esc(b.title)}</span><span class="muted" style="margin-left:auto">${avail(b)}/${esc(b.n)}권 가능</span>`,fn:()=>go(b)})));
+}
+$('#scan').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;e.preventDefault();
+  const q=e.target.value;if(!q.trim())return;e.target.value='';handleBook(q);
+});
+
+async function doLoan(b,copy,force){
+  const s=S.stu&&S.students.get(S.stu);
+  if(!s){msg('warn','먼저 학생을 골라 주세요',`<div class="en">${esc(b.title)}</div>`);if(cam.on)closeCam();$('#stuQ').focus();return}
+  const already=S.open.find(l=>l.studentId===s.id&&l.bookId===b.id);
+  if(already){beep(0);msg('warn','같은 책을 이미 빌려 갔어요',`<div class="en ttl">${esc(b.title)}</div><div>${esc(s.name)} 학생이 ${esc(already.copyNo)}번 권을 ${fmt(already.dueAt)}까지 빌려 갔어요. 같은 책은 한 권만 빌릴 수 있어요.</div>`);return}
+  msg('busy','처리 중…',`<div class="en">${esc(b.title)}</div>`);
+  try{
+    const r=await api('loan',{studentId:s.id,bookId:b.id,copyNo:copy||0,force:force?1:0,due:endOf(Date.now()+S.cfg.days*DAY)});
+    beep(1);
+    msg('ok','대출 완료',`<div class="ttl en">${esc(b.title)}</div><div>${esc(s.name)} · ${esc(r.loan.copyNo)}번째 권${ccList(b).includes(r.loan.copyNo)?` (${esc(copyCode(b,r.loan.copyNo))})`:''} · <b>${fmt(r.loan.dueAt)}까지</b> · 남은 책 ${esc(r.left)}권</div>`);
+  }catch(e){
+    beep(0);
+    if(e.error==='dup'){msg('warn','같은 책을 이미 빌려 갔어요',`<div class="en ttl">${esc(b.title)}</div><div>${esc(e.message)}</div>`);return}
+    if(e.error==='max'){msg('warn',e.message,`<div class="en">${esc(b.title)}</div>`);setPicks([{html:'그래도 대출하기',fn:()=>doLoan(b,copy,1)}]);return}
+    if(e.error==='readBefore'){msg('warn','예전에 읽은 책이에요',`<div class="en ttl">${esc(b.title)}</div><div>${esc(s.name)} 학생이 ${ymd(e.lastOut)}에 빌린 적이 있어요${e.lastIn?` (${ymd(e.lastIn)} 반납)`:' (Clib 기록)'}. 다시 빌려줄까요?</div>`);setPicks([{html:'그래도 대출하기',fn:()=>doLoan(b,copy,1)}]);return}
+    if(e.error==='allout'){const ls=(e.who||[]).sort((a,c)=>a.dueAt-c.dueAt);return msg('warn','모든 권이 대출 중이에요',`<div class="en ttl">${esc(b.title)}</div><div>${ls.map(l=>`${esc(l.studentName)}(${fmt(l.dueAt)})`).join(', ')}</div>`)}
+    if(e.error==='pin')return;
+    msg('warn',e.message||'대출하지 못했어요',`<div class="en">${esc(b.title)}</div>`);
+  }
+}
+function doReturn(b,copy){
+  let ls=openOf(b.id);
+  if(copy)ls=ls.filter(l=>l.copyNo===copy);
+  else{const lab=new Set(ccList(b));const u=ls.filter(l=>!lab.has(l.copyNo));if(u.length)ls=u}
+  if(!ls.length){beep(0);return msg('warn','대출 중인 권이 없어요',`<div class="en">${esc(b.title)}</div><div>이미 반납됐을 수 있어요.</div>`)}
+  if(ls.length>1&&S.stu){const m=ls.filter(l=>l.studentId===S.stu);if(m.length===1)ls=m}
+  if(ls.length===1)return retLoan(ls[0]);
+  msg('','누가 반납하나요?',`<div class="en">${esc(b.title)}</div><div>이 책을 ${ls.length}명이 빌려 갔어요.</div>`);
+  setPicks(ls.sort((a,c)=>a.outAt-c.outAt).map(l=>({html:`<b>${esc(l.studentName)}</b><span class="muted">${esc(l.cls)}</span><span class="muted" style="margin-left:auto">${esc(l.copyNo)}번 권 · ${fmt(l.outAt)} 대출</span>`,fn:()=>retLoan(l)})));
+}
+async function retLoan(l){
+  const late=lateDays(l);
+  msg('busy','처리 중…',`<div class="en">${esc(l.title)}</div>`);
+  try{await api('return',{loanId:l.id});beep(1);
+    const b=S.books.get(l.bookId),code=b?copyCode(b,l.copyNo):'';
+    msg('in','반납 완료',`<div class="ttl en">${esc(l.title)}</div><div>${esc(l.studentName)} · ${esc(l.copyNo)}번째 권${code&&ccList(b).includes(l.copyNo)?` (${esc(code)})`:''}${late?` · <b style="color:var(--bad)">${late}일 늦었어요</b>`:''}</div><div class="muted" style="margin-top:6px">책 상태가 안 좋으면 눌러 주세요</div>`);
+    if(b)setPicks([{html:'이 권 <b>낡음</b> 표시',fn:()=>markCond(b,l.copyNo,'worn')},{html:'이 권 <b>파손</b> 표시 (대출 막기)',fn:()=>markCond(b,l.copyNo,'dmg')}])}
+  catch(e){beep(0);if(e.error!=='pin')msg('warn',e.message||'반납하지 못했어요',`<div class="en">${esc(l.title)}</div>`)}
+}
+async function markCond(b,copyNo,cond){
+  const r=await act('setCond',{bookId:b.id,copyNo,cond});
+  if(r){S.books.set(r.book.id,r.book);reindex();toast(`${b.title} ${copyNo}번째 권을 “${cond==='dmg'?'파손':cond==='worn'?'낡음':'정상'}”으로 표시했어요`);render()}
+}
+async function extend(l){
+  const due=endOf(Math.max(l.dueAt,Date.now())+S.cfg.days*DAY);
+  const r=await act('extend',{loanId:l.id,due});if(r)toast(`${l.title} → ${fmt(r.dueAt)}까지 연장했어요`);
+}
+
+/* ---------- camera ---------- */
+const cam={on:false,target:'book',q:null,last:'',lastAt:0,working:false};
+let lib=null;
+function loadScript(src,name){return new Promise((res,rej)=>{if(window[name])return res(window[name]);const s=document.createElement('script');s.src=src;s.onload=()=>res(window[name]);s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+let actx;
+function beep(ok){
+  try{navigator.vibrate&&navigator.vibrate(ok?60:[80,60,80])}catch(e){}
+  if(!cam.on)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1320:330;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.12:.3))}catch(e){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(b)openCam(b.dataset.cam)});
+async function openCam(target){
+  if(!S.loaded)return toast('목록을 불러온 뒤에 사용할 수 있어요',1);
+  if(target==='book'&&S.mode==='out'&&!S.stu){toast('먼저 학생을 골라 주세요',1);return openCam('student')}
+  cam.target=target;cam.last='';cam.cand={};cam.active={};
+  $('#camTitle').textContent=target==='inv'?'재고 조사 — 책을 한 권씩 비추세요':target==='student'?'학생증 바코드를 비추세요':(S.mode==='out'?`대출: ${S.students.get(S.stu)?.name||''}`:'반납할 책을 비추세요');
+  $('#camMsg').className='';$('#camMsg').innerHTML='<div style="color:#bbb">카메라를 켜는 중…</div>';
+  $('#camBox').classList.add('on');cam.on=true;
+  try{
+    if(!lib)lib=await loadScript('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js','Html5Qrcode');
+    const F=window.Html5QrcodeSupportedFormats;
+    cam.q=new window.Html5Qrcode('reader',{verbose:false,useBarCodeDetectorIfSupported:true,formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.CODABAR,F.QR_CODE]});
+    await cam.q.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.floor(Math.min(w*.86,360)),height:Math.floor(Math.min(h*.4,170))}),aspectRatio:undefined},onCode,()=>{});
+    if(cam.on)$('#camMsg').innerHTML='<div style="color:#bbb">바코드를 네모 칸 안에 맞춰 주세요. 계속 이어서 찍을 수 있어요.</div>';
+    else stopCam();
+  }catch(e){
+    const m=String(e&&(e.name||e.message||e));
+    $('#camMsg').className='warn';
+    $('#camMsg').innerHTML=`<div class="big">카메라를 켜지 못했어요</div><div>${/NotAllowed|Permission/i.test(m)?'카메라 권한을 허용해 주세요. 브라우저 주소창 왼쪽 자물쇠 아이콘에서 바꿀 수 있어요.':/load/.test(m)?'인터넷 연결을 확인해 주세요.':'이 기기에서는 카메라를 쓸 수 없어요. 바코드를 직접 입력해 주세요.'}</div>`;
+  }
+}
+async function onCode(text){
+  const now=Date.now();
+  if(cam.target==='inv')return invDecode(String(text).trim(),now);
+  if(cam.working)return;
+  if(text===cam.last&&now-cam.lastAt<3000)return;
+  cam.last=text;cam.lastAt=now;
+  if(cam.target==='student'){
+    const s=[...S.students.values()].find(x=>x.code&&x.code===text.trim());
+    if(!s){beep(0);$('#camMsg').className='warn';$('#camMsg').innerHTML=`<div class="big">등록되지 않은 학생증이에요</div><div>${esc(text)}</div>`;return}
+    beep(1);closeCam();selectStu(s.id);toast(`${s.name} 학생을 선택했어요`);return;
+  }
+  cam.working=true;
+  try{await handleBook(text)}finally{cam.working=false}
+}
+async function stopCam(){const q=cam.q;cam.q=null;if(q){try{await q.stop()}catch(e){}try{q.clear()}catch(e){}}}
+function closeCam(){cam.on=false;$('#camBox').classList.remove('on');stopCam();const c=$('#camPicks');if(c)c.remove()}
+$('#camClose').onclick=closeCam;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cam.on)closeCam()});
+
+/* ---------- inventory (재고 조사) ---------- */
+/* 같은 책을 들고 있는 동안 여러 번 읽혀도 1번만 세고, 카메라에서 1초 이상 사라졌다가 다시 보이면 다음 권으로 세요.
+   잘못 읽힘을 줄이려고 같은 바코드가 1.5초 안에 두 번 읽혀야 인정해요. */
+function invDecode(text,now){
+  const k=bkey(text);if(!k)return;
+  if(cam.active.k===k&&now-cam.active.last<1000){cam.active.last=now;return}
+  if(cam.cand.k===k&&now-cam.cand.at<1500){cam.cand={};cam.active={k,last:now};invAdd(text,1,true);return}
+  cam.cand={k,at:now};
+}
+const invQueue=[];let invRunning=false;
+function invAdd(code,delta,fromCam){
+  const k=bkey(code);if(!k)return;
+  const b=S.idx.get(k);
+  const cur=S.inv.get(k)||{bc:b?b.bc:String(code).trim(),count:0,title:b?'':''};
+  const next=Math.max(0,cur.count+delta);
+  if(next===cur.count&&delta<0)return;
+  S.inv.set(k,{...cur,count:next,at:Date.now()});
+  if(next===0)S.inv.delete(k);
+  S.invLastKey=k;
+  S.invPending.set(k,(S.invPending.get(k)||0)+1);
+  invQueue.push({k,bc:cur.bc,delta:next-cur.count});
+  if(fromCam||delta>0)beep(!!b);
+  showInvLast();
+  if(S.view==='inv')renderInvSummary();
+  runInvQueue();
+}
+async function runInvQueue(){
+  if(invRunning)return;invRunning=true;
+  while(invQueue.length){
+    const job=invQueue.shift();
+    try{
+      const r=await api('invScan',{bc:job.bc,delta:job.delta,title:''});
+      const left=(S.invPending.get(job.k)||1)-1;
+      if(left<=0){S.invPending.delete(job.k);
+        if(r.count>0)S.inv.set(job.k,{...(S.inv.get(job.k)||{bc:r.bc}),bc:r.bc,count:r.count});else S.inv.delete(job.k);
+      }else S.invPending.set(job.k,left);
+    }catch(e){
+      S.invPending.set(job.k,Math.max(0,(S.invPending.get(job.k)||1)-1));if(!S.invPending.get(job.k))S.invPending.delete(job.k);
+      const c=S.inv.get(job.k);if(c){c.count=Math.max(0,c.count-job.delta);if(!c.count)S.inv.delete(job.k)}
+      toast((e&&e.message)||'저장하지 못했어요. 인터넷 연결을 확인해 주세요.',1);
+    }
+    if(S.invLastKey===job.k)showInvLast();
+    if(S.view==='inv')renderInvSummary();
+  }
+  invRunning=false;
+  if(S.view==='inv')renderInvList();
+}
+function invCardHtml(k){
+  const b=S.idx.get(k),c=S.inv.get(k),n=c?c.count:0,bc=b?b.bc:(c?c.bc:k);
+  const sending=S.invPending.get(k)?'<span class="muted"> · 저장 중…</span>':'';
+  const btns=`<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" data-inv="-1" data-bc="${esc(bc)}" style="min-width:72px;font-size:18px">−1</button><button class="ghost" data-inv="1" data-bc="${esc(bc)}" style="min-width:72px;font-size:18px">+1</button></div>`;
+  if(!b)return{kind:'warn',html:`<div class="big">목록에 없는 바코드 · ${n}권</div><div>${esc(bc)}${sending}</div><div>목록에 없는 책이에요. 바코드가 맞는지 확인하고, 나중에 “목록에 없는 바코드”에서 책 정보를 등록할 수 있어요.</div>${btns}`};
+  return{kind:'ok',html:`<div class="big">${n}권째</div><div class="ttl en">${esc(b.title)}</div><div>${arTag(b.ar)} ${esc(b.author)} · 바코드 ${esc(b.bc)}${b.quiz?` · 퀴즈 ${esc(b.quiz)}`:''}${sending}</div>${btns}`};
+}
+function showInvLast(){
+  const k=S.invLastKey;if(!k)return;
+  const {kind,html}=invCardHtml(k);
+  const el=$('#invLast');el.className='receipt '+kind;el.innerHTML=html;
+  if(cam.on&&cam.target==='inv'){const c=$('#camMsg');c.className=kind;c.innerHTML=html}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(!b)return;invAdd(b.dataset.bc,+b.dataset.inv,false)});
+$('#invCam').onclick=()=>openCam('inv');
+$('#invIn').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;e.preventDefault();
+  const q=e.target.value.trim();if(!q)return;e.target.value='';$('#invPick').innerHTML='';
+  const k=bkey(q);
+  if(S.idx.has(k)||/^[0-9A-Za-z-]{3,}$/.test(q)&&!/[a-z]{4,}/i.test(q)){invAdd(q,1,false);return}
+  const n=norm(q),hits=sortBooks([...S.books.values()].filter(b=>b.bc&&(norm(b.title).includes(n)||norm(b.author).includes(n)))).slice(0,10);
+  if(!hits.length){toast('찾는 책이 없어요',1);return}
+  $('#invPick').innerHTML=hits.map(b=>`<button data-pbc="${esc(b.bc)}">${arTag(b.ar)}<span class="en">${esc(b.title)}</span><span class="muted" style="margin-left:auto">${esc(b.bc)}</span></button>`).join('');
+});
+$('#invPick').onclick=e=>{const b=e.target.closest('[data-pbc]');if(!b)return;$('#invPick').innerHTML='';invAdd(b.dataset.pbc,1,false)};
+$('#invF').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.invF=b.dataset.f;S.invLimit=200;document.querySelectorAll('#invF button').forEach(x=>x.classList.toggle('on',x===b));renderInvList()};
+$('#invChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.invAr=b.dataset.a;S.invLimit=200;renderInvList()};
+$('#invQ').addEventListener('input',()=>{S.invLimit=200;renderInvList()});
+
+function invNumbers(){
+  const listed=[...S.books.values()].filter(b=>b.bc);
+  let done=0,copies=0,multi=0;
+  for(const b of listed){const c=S.inv.get(bkey(b.bc));if(c&&c.count>0){done++;copies+=c.count;if(c.count>1)multi++}}
+  let unknown=0,unknownCopies=0;
+  for(const [k,c] of S.inv)if(!S.idx.has(k)&&c.count>0){unknown++;unknownCopies+=c.count}
+  return{listed:listed.length,done,copies,multi,unknown,unknownCopies,todo:listed.length-done};
+}
+function renderInvSummary(){
+  const x=invNumbers(),pct=x.listed?Math.round(x.done/x.listed*1000)/10:0;
+  $('#invStats').innerHTML=`<div class="stat"><b>${x.done.toLocaleString()}</b>종 셈 / ${x.listed.toLocaleString()}종</div><div class="stat"><b>${(x.copies+x.unknownCopies).toLocaleString()}</b>권 찍음</div><div class="stat"><b>${x.multi.toLocaleString()}</b>종이 2권 이상</div><div class="stat${x.unknown?' late':''}"><b>${x.unknown}</b>개 목록에 없음</div>`;
+  $('#invBar i').style.width=pct+'%';
+  $('#invBarTxt').textContent=`목록의 ${pct}% 확인 · 아직 안 센 책 ${x.todo.toLocaleString()}종`;
+  const n={done:x.done,multi:x.multi,todo:x.todo,unknown:x.unknown};
+  document.querySelectorAll('#invF button').forEach(b=>{const lbl={done:'센 책',multi:'2권 이상',todo:'아직 안 센 책',unknown:'목록에 없는 바코드'}[b.dataset.f];b.textContent=`${lbl} ${n[b.dataset.f].toLocaleString()}`});
+}
+function invRows(){
+  const q=norm($('#invQ').value),qk=bkey($('#invQ').value);
+  if(S.invF==='unknown'){
+    return [...S.inv.entries()].filter(([k,c])=>!S.idx.has(k)&&c.count>0&&(!q||k.includes(qk))).map(([k,c])=>({k,b:null,c}));
+  }
+  let list=[...S.books.values()].filter(b=>b.bc);
+  if(S.invAr!=='all')list=list.filter(b=>String(band(b.ar))===S.invAr);
+  if(q)list=list.filter(b=>norm(b.title).includes(q)||norm(b.author).includes(q)||bkey(b.bc).includes(qk)||String(b.quiz||'')===q);
+  const rows=list.map(b=>({k:bkey(b.bc),b,c:S.inv.get(bkey(b.bc))}));
+  const f=S.invF==='done'?r=>r.c&&r.c.count>0:S.invF==='multi'?r=>r.c&&r.c.count>1:r=>!r.c||!r.c.count;
+  const out=rows.filter(f);
+  out.sort(S.invF==='todo'?(a,b)=>(a.b.ar??99)-(b.b.ar??99)||String(a.b.title).localeCompare(String(b.b.title)):(a,b)=>(b.c.at||0)-(a.c.at||0));
+  return out;
+}
+function renderInvList(){
+  if(!S.loaded){$('#invList').innerHTML='<div class="empty">불러오는 중…</div>';return}
+  if(!S.books.size){$('#invList').innerHTML='<div class="empty panel">먼저 도서 탭의 “가져오기”로 BOOK LIST 엑셀을 넣어 주세요. 목록이 있어야 어떤 책을 아직 안 셌는지 알 수 있어요.</div>';$('#invChips').innerHTML='';return}
+  const all=[...S.books.values()];const cnt={};all.forEach(b=>{const k=band(b.ar);cnt[k]=(cnt[k]||0)+1});
+  $('#invChips').innerHTML=S.invF==='unknown'?'':[['all','전체',null]].concat([0,1,2,3,4,5,6,7].filter(i=>cnt[i]).map(i=>[String(i),i===7?'BL 7+':`BL ${i}점대`,AR_C[i]])).concat(cnt[-1]?[['-1','BL 없음','#9aa3ab']]:[]).map(([k,t,c])=>`<button data-a="${k}" class="${S.invAr===k?'on':''}" ${c?`style="--c:${c}"`:''}>${c?'<i></i>':''}${t}</button>`).join('');
+  const rows=invRows(),shown=rows.slice(0,S.invLimit);
+  if(!rows.length){$('#invList').innerHTML=`<div class="empty panel">${S.invF==='todo'?'이 조건에서는 모든 책을 셌어요.':S.invF==='unknown'?'목록에 없는 바코드는 아직 없어요.':'아직 센 책이 없어요.'}</div>`;return}
+  const adj=bc=>`<button class="sm ghost" data-inv="-1" data-bc="${esc(bc)}" aria-label="1권 빼기">−</button> <button class="sm ghost" data-inv="1" data-bc="${esc(bc)}" aria-label="1권 더하기">+</button>`;
+  const body=S.invF==='unknown'
+    ?shown.map(r=>`<tr><td>${esc(r.c.bc)}</td><td class="n"><b>${esc(r.c.count)}</b>권</td><td class="n">${adj(r.c.bc)} <button class="sm" data-newbc="${esc(r.c.bc)}">책 등록</button></td></tr>`).join('')
+    :shown.map(r=>`<tr><td>${arTag(r.b.ar)}</td><td class="en">${esc(r.b.title)}</td><td>${esc(r.b.author)}</td><td>${esc(r.b.bc)}</td><td>${esc(r.b.quiz)}</td><td class="n"><b>${r.c?esc(r.c.count):0}</b>권</td><td class="n">${adj(r.b.bc)}</td></tr>`).join('');
+  const head=S.invF==='unknown'?'<tr><th>바코드</th><th class="n">센 권수</th><th></th></tr>':'<tr><th>BL</th><th>제목</th><th>저자</th><th>바코드</th><th>퀴즈 번호</th><th class="n">센 권수</th><th></th></tr>';
+  $('#invList').innerHTML=`<p class="muted">${rows.length.toLocaleString()}개${rows.length>shown.length?` 중 ${shown.length}개 표시`:''}</p><table class="stack"><thead>${head}</thead><tbody>${body}</tbody></table>${rows.length>shown.length?'<div class="acts" style="justify-content:center"><button class="ghost" id="invMore">더 보기</button></div>':''}`;
+  const m=$('#invMore');if(m)m.onclick=()=>{S.invLimit+=500;renderInvList()};
+}
+function renderInv(){renderInvSummary();renderInvList();showInvLast()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-newbc]');if(b)editBook(null,{bc:b.dataset.newbc,n:S.inv.get(bkey(b.dataset.newbc))?.count||1})});
+
+$('#invApply').onclick=async()=>{
+  const x=invNumbers();
+  if(!x.done)return toast('아직 센 책이 없어요.',1);
+  if(!await ask(`센 책 ${x.done.toLocaleString()}종의 권수를 도서 목록에 반영할까요? 아직 안 센 ${x.todo.toLocaleString()}종은 지금 권수 그대로 둬요. 대출 중인 권이 있으면 그 권 번호보다 줄이지 않아요.`,'반영하기'))return;
+  try{const r=await api('invApply');await refresh(true,true);toast(`${r.updated.toLocaleString()}종의 권수를 바꿨어요${r.kept?` (대출 중이라 그대로 둔 책 ${r.kept}종)`:''}`)}catch(e){if(e.error!=='pin')toast(e.message||'반영하지 못했어요',1)}
+};
+$('#invReset').onclick=async()=>{
+  const x=invNumbers();
+  if(!await ask(`지금까지 센 기록(${(x.copies+x.unknownCopies).toLocaleString()}권)을 모두 지우고 새로 시작할까요? 먼저 “결과 엑셀 받기”로 저장해 두세요. 도서 목록의 권수는 바뀌지 않아요.`,'모두 지우기'))return;
+  try{await api('invReset');S.inv=new Map();S.invPending.clear();S.invLastKey='';$('#invLast').className='receipt';$('#invLast').innerHTML='<div class="muted">새로 시작했어요.</div>';renderInv();toast('새로 시작했어요')}catch(e){if(e.error!=='pin')toast(e.message||'지우지 못했어요',1)}
+};
+$('#invXlsx').onclick=async()=>{
+  const books=sortBooks([...S.books.values()]);
+  const H=['바코드','제목','저자','AR 퀴즈 번호','IL','BL','AR 포인트','센 권수','상태'];
+  const rows=books.map(b=>{const c=b.bc?S.inv.get(bkey(b.bc)):null,n=c?c.count:0;return[b.bc||'',b.title,b.author,b.quiz||'',b.il||'',b.ar??'',b.pts??'',n,!b.bc?'바코드 없음':n===0?'안 셈':n>1?'2권 이상':'1권']});
+  const unk=[...S.inv.entries()].filter(([k,c])=>!S.idx.has(k)&&c.count>0).map(([k,c])=>[c.bc,c.count]);
+  const name=`재고조사_${ymd(Date.now())}`;
+  try{
+    const X=await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');
+    const wb=X.utils.book_new();
+    const ws1=X.utils.aoa_to_sheet([H,...rows]);ws1['!cols']=[{wch:10},{wch:44},{wch:22},{wch:12},{wch:5},{wch:5},{wch:9},{wch:8},{wch:10}];
+    X.utils.book_append_sheet(wb,ws1,'재고 조사 결과');
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['바코드','센 권수'],...unk]),'목록에 없는 바코드');
+    X.writeFile(wb,name+'.xlsx');
+  }catch(e){download(name+'.csv',toCSV([H,...rows]),'text/csv;charset=utf-8');toast('엑셀 도구를 못 불러와서 CSV로 저장했어요')}
+};
+
+/* ---------- books view ---------- */
+$('#bookQ').addEventListener('input',()=>{S.bookLimit=200;renderBooks()});
+$('#arChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.arF=b.dataset.a;S.bookLimit=200;renderBooks()};
+function bookFiltered(){
+  const n=norm($('#bookQ').value),raw=$('#bookQ').value.trim().replace(/[-\s]/g,'');
+  return sortBooks([...S.books.values()].filter(b=>(S.arF==='all'||String(band(b.ar))===S.arF)&&(!n||norm(b.title).includes(n)||norm(b.author).includes(n)||String(b.quiz||'')===n||(raw&&(String(b.bc||'').includes(raw)||String(b.isbn||'').includes(raw)||b.code===raw.toUpperCase())))));
+}
+function renderBooks(){
+  const all=[...S.books.values()];const cnt={};all.forEach(b=>{const k=band(b.ar);cnt[k]=(cnt[k]||0)+1});
+  const chips=[['all','전체',null,all.length]].concat([0,1,2,3,4,5,6,7].filter(i=>cnt[i]).map(i=>[String(i),i===7?'BL 7+':`BL ${i}점대`,AR_C[i],cnt[i]]));
+  if(cnt[-1])chips.push(['-1','BL 없음','#9aa3ab',cnt[-1]]);
+  $('#arChips').innerHTML=chips.map(([k,t,c,n])=>`<button data-a="${k}" class="${S.arF===k?'on':''}" ${c?`style="--c:${c}"`:''}>${c?'<i></i>':''}${t} <span class="muted">${n}</span></button>`).join('');
+  const list=bookFiltered();
+  const copies=list.reduce((a,b)=>a+(+b.n||0),0),out=list.reduce((a,b)=>a+openOf(b.id).length,0);
+  $('#bookSum').textContent=`${list.length}종 · 총 ${copies}권 · 지금 ${out}권 대출 중`;
+  if(!S.loaded){$('#bookList').innerHTML='<div class="empty">불러오는 중…</div>';return}
+  if(!all.length){$('#bookList').innerHTML='<div class="empty panel">아직 등록된 책이 없어요.<br>“+ 책 추가”로 한 권씩 넣거나, Clib에서 내보낸 엑셀·CSV를 “가져오기”로 한 번에 넣을 수 있어요.</div>';return}
+  const shown=list.slice(0,S.bookLimit);
+  $('#bookList').innerHTML=`<table class="stack"><thead><tr><th>BL</th><th>제목</th><th>저자</th><th>바코드</th><th>퀴즈 번호</th><th class="n">AR 포인트</th><th class="n">권수</th><th class="n">대출 가능</th></tr></thead><tbody>${shown.map(b=>{const a=avail(b);
+    return `<tr class="click" data-id="${esc(b.id)}"><td>${arTag(b.ar)}</td><td class="en">${esc(b.title)}</td><td>${esc(b.author)}</td><td>${esc(b.bc||b.isbn||'')}</td><td>${esc(b.quiz)}</td><td class="n">${esc(b.pts??'')}</td><td class="n">${esc(b.n)}</td><td class="n"><span class="pill ${a<=0?'no':a<b.n?'mid':'ok'}">${a}권</span></td></tr>`}).join('')}</tbody></table>${list.length>shown.length?`<div class="acts" style="justify-content:center"><button class="ghost" id="bookMore">더 보기 (${(list.length-shown.length).toLocaleString()}종 남음)</button></div>`:''}`;
+  const bm=$('#bookMore');if(bm)bm.onclick=()=>{S.bookLimit+=500;renderBooks()};
+}
+$('#bookList').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r)editBook(r.dataset.id)};
+$('#addBook').onclick=()=>editBook(null);
+function editBook(id,preset){
+  const b=id?S.books.get(id):{title:'',author:'',ar:'',bc:'',isbn:'',n:1,shelf:'',quiz:'',il:'',pts:'',...(preset||{})};if(!b)return;
+  const ls=id?openOf(id).sort((a,c)=>a.copyNo-c.copyNo):[];
+  openDlg(`<h2>${id?'책 정보':'새 책 추가'}</h2>
+  <label for="fT">제목 *</label><input id="fT" value="${esc(b.title)}" class="en">
+  <label for="fA">저자</label><input id="fA" value="${esc(b.author)}">
+  <div class="grid2"><div><label for="fAR">BL (AR 레벨)</label><input id="fAR" inputmode="decimal" value="${esc(b.ar??'')}" placeholder="예: 2.4"></div>
+  <div><label for="fN">권수 (같은 책 몇 권?)</label><input id="fN" type="number" min="1" value="${esc(b.n)}"></div></div>
+  <label for="fBC">바코드 (책에 붙은 바코드·ISBN)</label><input id="fBC" value="${esc(b.bc||b.isbn||'')}" placeholder="스캐너로 찍어도 돼요">
+  <div class="grid2"><div><label for="fQ">AR 퀴즈 번호</label><input id="fQ" inputmode="numeric" value="${esc(b.quiz??'')}"></div>
+  <div class="grid2" style="gap:0 10px"><div><label for="fIL">IL</label><input id="fIL" value="${esc(b.il??'')}" placeholder="LG"></div><div><label for="fP">AR 포인트</label><input id="fP" inputmode="decimal" value="${esc(b.pts??'')}"></div></div></div>
+  <label for="fS">위치·메모</label><input id="fS" value="${esc(b.shelf)}" placeholder="예: 2번 책장">
+  <label for="fCC">6자리 라벨을 붙인 중복본 권 번호</label><input id="fCC" value="${esc(ccList(b).join(', '))}" placeholder="예: 2, 3 (080502, 080503을 붙였으면)">
+  ${id?`<h3 style="font-size:16px;margin:16px 0 6px">권별 상태</h3><div id="copyTbl" class="muted">불러오는 중…</div>`:''}
+  <p id="fErr" style="color:var(--bad)"></p>
+  <div class="acts">${id?'<button value="del" class="ghost left" style="color:var(--bad)">삭제</button>':''}<button value="cancel" class="ghost">취소</button><button value="save">저장</button></div>`,
+  async(f,a)=>{
+    if(a==='del'){if(ls.length){$('#fErr').textContent='대출 중인 권이 있어 삭제할 수 없어요.';return false}
+      if(!await ask(`“${b.title}”을(를) 삭제할까요? 되돌릴 수 없어요.`,'삭제'))return;
+      if(await act('deleteBook',{id})){S.books.delete(id);reindex();render();toast('삭제했어요')}return}
+    const t=$('#fT').value.trim(),n=parseInt($('#fN').value,10),arv=$('#fAR').value.trim().replace(',','.');
+    const ar=arv===''?null:parseFloat(arv);
+    if(!t){$('#fErr').textContent='제목을 입력해 주세요.';return false}
+    if(!(n>=1)){$('#fErr').textContent='권수는 1 이상이어야 해요.';return false}
+    if(arv!==''&&(isNaN(ar)||ar<0||ar>15)){$('#fErr').textContent='BL은 숫자로 입력해 주세요 (예: 3.2).';return false}
+    const pv=$('#fP').value.trim().replace(',','.');if(pv!==''&&isNaN(+pv)){$('#fErr').textContent='AR 포인트는 숫자로 입력해 주세요.';return false}
+    const cc=$('#fCC').value.split(/[,\s]+/).map(Number).filter(x=>x>=2&&x<=9);
+    if(cc.length&&Math.max(...cc)>n){$('#fErr').textContent=`중복본 ${Math.max(...cc)}번째 권이 있으니 권수를 ${Math.max(...cc)} 이상으로 해 주세요.`;return false}
+    const cond={};document.querySelectorAll('#copyTbl select[data-copy]').forEach(sel=>{if(sel.value!=='ok')cond[sel.dataset.copy]=sel.value});
+    const condTxt=Object.keys(cond).map(k=>k+':'+cond[k]).join(',');
+    try{const r=await api('saveBook',{book:{id:id||'',title:t,author:$('#fA').value.trim(),ar,bc:$('#fBC').value.trim(),isbn:id?(b.isbn||''):'',n,shelf:$('#fS').value.trim(),quiz:$('#fQ').value.trim(),il:$('#fIL').value.trim(),pts:pv===''?null:+pv,cc:cc.join(','),...(id?{cond:condTxt}:{})}});
+      S.books.set(r.book.id,r.book);reindex();render();toast('저장했어요')}
+    catch(e){$('#fErr').textContent=e.message||'저장하지 못했어요.';return false}
+  });
+  if(id)loadCopyTable(b,ls);
+  if(matchMedia('(pointer:fine)').matches)setTimeout(()=>$('#fT').focus(),30);
+}
+/* 권마다: 바코드, 상태, 지금 빌린 사람, 마지막으로 빌린 사람(분실 추적) */
+async function loadCopyTable(b,ls){
+  const box=$('#copyTbl');if(!box)return;
+  let last={};try{const r=await api('copyHistory',{bookId:b.id});last=r.last||{}}catch(e){}
+  if(!$('#copyTbl'))return;
+  const lab=new Set(ccList(b)),cond=condMap(b);
+  const rows=[];for(let i=1;i<=b.n;i++){const now=ls.find(l=>l.copyNo===i),h=last[i];
+    const code=i===1||lab.has(i)?copyCode(b,i):`${copyCode(b,1)} (라벨 없음)`;
+    rows.push(`<tr><td>${i}</td><td>${esc(code)}</td><td><select data-copy="${i}" style="min-height:36px;padding:2px 6px">${['ok','worn','dmg'].map(v=>`<option value="${v}"${(cond[i]||'ok')===v?' selected':''}>${{ok:'정상',worn:'낡음',dmg:'파손(대출 안 함)'}[v]}</option>`).join('')}</select></td><td>${now?`<b>${esc(now.studentName)}</b> ${fmt(now.dueAt)}까지`:'책장'}</td><td>${h?`${esc(h.studentName)} · ${ymd(h.outAt)}${h.inAt?' 반납':' 대출 중'}`:'-'}</td></tr>`)}
+  box.innerHTML=`<table class="stack" style="font-size:14px"><thead><tr><th>권</th><th>바코드</th><th>상태</th><th>지금</th><th>마지막 대출</th></tr></thead><tbody>${rows.join('')}</tbody></table><p class="muted">라벨이 없는 권은 원래 번호를 같이 써서 어느 권인지 구분되지 않아요. 6자리 라벨을 붙이면 권마다 추적돼요.</p>`;
+}
+
+/* ---------- students view ---------- */
+$('#stuListQ').addEventListener('input',()=>renderStudents());
+function renderStudents(){
+  const n=norm($('#stuListQ').value);
+  const list=[...S.students.values()].filter(s=>!n||norm(s.name).includes(n)||norm(s.cls).includes(n)||norm(s.note).includes(n)).sort((a,b)=>String(a.cls).localeCompare(String(b.cls))||String(a.name).localeCompare(String(b.name)));
+  $('#stuSum').textContent=`학생 ${list.length}명`;
+  if(!S.loaded){$('#stuList').innerHTML='<div class="empty">불러오는 중…</div>';return}
+  if(!S.students.size){$('#stuList').innerHTML='<div class="empty panel">아직 등록된 학생이 없어요. “+ 학생 추가” 또는 엑셀 명단을 “가져오기” 해 주세요.</div>';return}
+  $('#stuList').innerHTML=`<table class="stack"><thead><tr><th>이름</th><th>반</th><th>학생증 바코드</th><th>메모</th><th class="n">대출 중</th><th class="n">연체</th></tr></thead><tbody>${list.map(s=>{const m=S.open.filter(l=>l.studentId===s.id),late=m.filter(lateDays).length;
+    return `<tr class="click" data-id="${esc(s.id)}"><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${esc(s.code)}</td><td>${esc(s.note||'')}</td><td class="n">${m.length}권</td><td class="n">${late?`<span class="pill no">${late}권</span>`:''}</td></tr>`}).join('')}</tbody></table>`;
+}
+$('#stuList').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r)editStu(r.dataset.id)};
+$('#addStu').onclick=()=>editStu(null);
+function editStu(id){
+  const s=id?S.students.get(id):{name:'',cls:'',code:''};if(!s)return;
+  const m=id?S.open.filter(l=>l.studentId===id):[];
+  openDlg(`<h2>${id?'학생 정보':'새 학생 추가'}</h2>
+  <label for="sN">이름 *</label><input id="sN" value="${esc(s.name)}">
+  <label for="sC">반</label><input id="sC" value="${esc(s.cls)}" placeholder="예: Rainbow반">
+  <label for="sB">학생증 바코드 (있으면)</label><input id="sB" value="${esc(s.code)}">
+  <label for="sM">메모 (읽기 레벨 등)</label><input id="sM" value="${esc(s.note||'')}" placeholder="예: 2.6-3.0">
+  ${id?`<p class="muted" style="margin-top:12px">지금 ${m.length}권 대출 중</p>`:''}
+  <p id="sErr" style="color:var(--bad)"></p>
+  <div class="acts">${id?'<button value="desk" class="ghost left">대출 창에서 열기</button><button value="del" class="ghost" style="color:var(--bad)">삭제</button>':''}<button value="cancel" class="ghost">취소</button><button value="save">저장</button></div>`,
+  async(f,a)=>{
+    if(a==='desk'){dlg.close();show('desk');selectStu(id);return}
+    if(a==='del'){if(m.length){$('#sErr').textContent='빌려 간 책을 먼저 반납 처리해 주세요.';return false}
+      if(!await ask(`${s.name} 학생을 삭제할까요?`,'삭제'))return;
+      if(await act('deleteStudent',{id})){S.students.delete(id);if(S.stu===id)S.stu=null;toast('삭제했어요');render()}return}
+    const name=$('#sN').value.trim();if(!name){$('#sErr').textContent='이름을 입력해 주세요.';return false}
+    try{const r=await api('saveStudent',{student:{id:id||'',name,cls:$('#sC').value.trim(),code:$('#sB').value.trim(),note:$('#sM').value.trim()}});S.students.set(r.student.id,r.student);render();toast('저장했어요')}
+    catch(e){$('#sErr').textContent=e.message||'저장하지 못했어요.';return false}
+  });
+  if(matchMedia('(pointer:fine)').matches)setTimeout(()=>$('#sN').focus(),30);
+}
+
+/* ---------- loans view ---------- */
+$('#loanF').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.lf=b.dataset.f;document.querySelectorAll('#loanF button').forEach(x=>x.classList.toggle('on',x===b));renderLoans()};
+function renderLoans(){
+  const t0=today0(),late=S.open.filter(lateDays),soon=S.open.filter(l=>!lateDays(l)&&l.dueAt<t0+4*DAY);
+  $('#loanStats').innerHTML=`<div class="stat"><b>${S.open.length}</b>권 대출 중</div><div class="stat late"><b>${late.length}</b>권 연체</div><div class="stat"><b>${soon.length}</b>권 3일 안에 반납 예정</div><div class="stat"><b>${new Set(S.open.map(l=>l.studentId)).size}</b>명이 빌려 감</div>`;
+  const list=(S.lf==='late'?late:S.lf==='soon'?soon:S.open).slice().sort((a,b)=>a.dueAt-b.dueAt);
+  if(!S.loaded){$('#loanList').innerHTML='<div class="empty">불러오는 중…</div>';return}
+  if(!list.length){$('#loanList').innerHTML='<div class="empty panel">해당하는 대출이 없어요.</div>';return}
+  $('#loanList').innerHTML=`<table class="stack"><thead><tr><th>반납 예정</th><th>학생</th><th>반</th><th>AR</th><th>책</th><th class="n">권</th><th>대출일</th><th></th></tr></thead><tbody>${list.map(l=>{const d=lateDays(l);
+    return `<tr><td>${d?`<span class="pill no">${d}일 연체</span> `:''}${fmt(l.dueAt)}</td><td><b>${esc(l.studentName)}</b></td><td>${esc(l.cls)}</td><td>${arTag(l.ar)}</td><td class="en">${esc(l.title)}</td><td class="n">${esc(l.copyNo)}번</td><td>${fmt(l.outAt)}</td><td class="n"><button class="sm" data-ret="${esc(l.id)}">반납</button> <button class="sm ghost" data-ext="${esc(l.id)}">연장</button></td></tr>`}).join('')}</tbody></table>`;
+}
+
+/* ---------- files ---------- */
+const csvCell=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCSV=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('#expBook').onclick=()=>download(`도서목록_${ymd(Date.now())}.csv`,toCSV([['제목','저자','AR','바코드','권수','대출가능','위치','코드']].concat(bookFiltered().map(b=>[b.title,b.author,b.ar??'',b.bc||b.isbn||'',b.n,avail(b),b.shelf,b.code]))),'text/csv;charset=utf-8');
+$('#expLoan').onclick=()=>download(`대출현황_${ymd(Date.now())}.csv`,toCSV([['학생','반','제목','AR','권','대출일','반납예정','연체일']].concat(S.open.slice().sort((a,b)=>a.dueAt-b.dueAt).map(l=>[l.studentName,l.cls,l.title,l.ar??'',l.copyNo,ymd(l.outAt),ymd(l.dueAt),lateDays(l)]))),'text/csv;charset=utf-8');
+
+
+/* ---------- import ---------- */
+const COLS={books:{title:['서명','제목','title','도서명','책제목','책이름','booktitle'],author:['저자','author','지은이','작가','저자명'],ar:['ar','ar지수','arlevel','ar레벨','atos','atosbl','bl','레벨','level','booklevel','bl(ar레벨)'],bc:['바코드','barcode','등록번호'],isbn:['isbn','isbn13','isbn10'],copies:['권수','수량','copies','qty','부수','복본수','복본'],shelf:['위치','서가','shelf','청구기호','배가위치','위치·메모'],
+  quiz:['quizno','quiz','quiznumber','퀴즈번호','퀴즈','arquizno','arquiz','ar퀴즈번호'],il:['il','interestlevel','관심레벨'],pts:['pts','points','point','arpoints','arpts','ar포인트','포인트','점수']},
+  students:{name:['이름','성명','학생','학생이름','name'],cls:['반','학급','class','클래스','반이름'],code:['바코드','학생증','학생증바코드','회원번호','barcode','code','id']}};
+const ORDER={books:['title','author','ar','bc','copies','shelf'],students:['name','cls','code']};
+function parseCSV(t){
+  const first=t.split('\n')[0]||'',d=first.includes('\t')?'\t':',';const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"'&&f==='')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+function toObjs(rows,kind){
+  rows=rows.filter(r=>r.some(x=>String(x).trim()));if(!rows.length)return[];
+  const map=COLS[kind],key=s=>String(s).toLowerCase().replace(/[\s_\-().]/g,'');
+  const head=rows[0].map(h=>{const k=key(h);for(const f in map)if(map[f].includes(k))return f;return null});
+  let idx,body;
+  if(head.some(Boolean)){idx=head;body=rows.slice(1)}else{idx=ORDER[kind];body=rows}
+  /* 머리글이 빈 열에 숫자 코드가 들어 있으면 바코드로 봐요 (BOOK LIST의 A열처럼) */
+  if(kind==='books'&&idx===head&&!idx.includes('bc')){
+    for(let i=0;i<rows[0].length+1;i++){if(String(rows[0][i]??'').trim())continue;
+      const vals=body.map(r=>String(r[i]??'').trim()).filter(Boolean);
+      if(vals.length&&vals.filter(v=>/^[0-9A-Za-z-]{3,20}$/.test(v)).length/vals.length>.9){idx=idx.slice();idx[i]='bc';break}}
+  }
+  return body.map(r=>{const o={};idx.forEach((f,i)=>{if(f&&o[f]===undefined)o[f]=String(r[i]??'').trim()});return o});
+}
+const numOk=v=>/^\d+(\.\d+)?$/.test(String(v??'').trim().replace(',','.'));
+function groupBooks(objs){
+  const g=new Map(),warn={noTitle:0,badBl:[],noQuiz:0,dupRows:0};
+  for(const o of objs){const t=(o.title||'').replace(/\s+/g,' ').trim();if(!t){if(o.bc||o.quiz)warn.noTitle++;continue}
+    const raw=(o.bc||'').trim(),pc=parseCode(raw),bc=raw?pc.base:'',isbn=(o.isbn||'').replace(/[-\s]/g,''),quiz=String(o.quiz??'').trim();
+    const k=bc?'b:'+bkey(bc):isbn?'i:'+isbn:quiz?'q:'+quiz:'t:'+norm(t)+'|'+norm(o.author);
+    if(pc.copy){warn.copies=(warn.copies||0)+1;const gg=g.get(k);if(gg){if(!gg.ccs.includes(pc.copy))gg.ccs.push(pc.copy);gg.n=Math.max(gg.n,gg.ccs.length+1,pc.copy);gg.cc=gg.ccs.sort((a,b)=>a-b).join(',');continue}
+      /* 원래 책 줄보다 중복본 줄이 먼저 나오면, 일단 책을 만들어 두고 원래 줄이 오면 정보를 채워요 */
+      const ar0=numOk(o.ar)?parseFloat(String(o.ar).replace(',','.')):null,pts0=numOk(o.pts)?parseFloat(String(o.pts).replace(',','.')):null;
+      g.set(k,{title:t,author:(o.author||'').replace(/\s+/g,' ').trim(),ar:ar0,bc,isbn,quiz,il:(o.il||'').trim(),pts:pts0,n:Math.max(2,pc.copy),shelf:(o.shelf||'').trim(),ccs:[pc.copy],cc:String(pc.copy),_copyFirst:1});continue}
+    const c=Math.max(1,parseInt(o.copies,10)||1),arRaw=String(o.ar??'').trim();
+    const ar=numOk(arRaw)?parseFloat(arRaw.replace(',','.')):null;
+    if(arRaw&&ar===null)warn.badBl.push(`${t} (BL “${arRaw}”)`);
+    if(!quiz)warn.noQuiz++;
+    const pts=numOk(o.pts)?parseFloat(String(o.pts).replace(',','.')):null;
+    if(g.has(k)){const gg=g.get(k);if(gg._copyFirst){Object.assign(gg,{title:t,author:(o.author||'').replace(/\s+/g,' ').trim(),ar,il:(o.il||'').trim(),pts,shelf:(o.shelf||'').trim()});delete gg._copyFirst}else{gg.n+=c;warn.dupRows++}}
+    else g.set(k,{title:t,author:(o.author||'').replace(/\s+/g,' ').trim(),ar,bc,isbn,quiz,il:(o.il||'').trim(),pts,n:c,shelf:(o.shelf||'').trim(),ccs:[],cc:''})}
+  for(const x of g.values())delete x.ccs;
+  const out=[...g.values()];out.warn=warn;return out;
+}
+function existingBook(x){
+  for(const v of [x.bc,x.isbn].filter(Boolean)){const b=S.idx.get(bkey(v));if(b)return b}
+  if(x.bc)return null;
+  const all=[...S.books.values()];
+  if(x.quiz){const b=all.find(b=>String(b.quiz||'')===x.quiz);if(b)return b}
+  if(!x.isbn&&!x.quiz)return all.find(b=>norm(b.title)===norm(x.title)&&norm(b.author)===norm(x.author))||null;
+  return null;
+}
+let lastWb=null;
+const sheetRows=(X,ws)=>X.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+async function readFile(file){
+  const buf=await file.arrayBuffer();lastWb=null;
+  if(/\.xls[xm]?$/i.test(file.name)){const X=await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');const wb=X.read(new Uint8Array(buf),{type:'array'});
+    const names=wb.SheetNames,pick=names.find(n=>/book\s*list/i.test(n))||names.find(n=>/도서|목록/.test(n))||names[0];
+    lastWb={X,wb,names,pick};return sheetRows(X,wb.Sheets[pick])}
+  let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('euc-kr').decode(buf)}
+  return parseCSV(t.replace(/^﻿/,''));
+}
+function importDlg(kind){
+  let rows=[];const isB=kind==='books';
+  openDlg(`<h2>${isB?'책':'학생'} 한 번에 가져오기</h2>
+  <p class="muted">${isB?'Clib에서 내보낸 엑셀·CSV 파일을 고르거나, 엑셀 표를 복사해 아래에 붙여 넣으세요. 첫 줄에 서명(제목)·저자·AR·바코드·권수 같은 머리글이 있으면 알아서 맞춰요. 같은 바코드(또는 같은 제목+저자) 줄은 한 책의 여러 권으로 합쳐요.':'엑셀 명단을 고르거나 붙여 넣으세요. 머리글: 이름, 반, 학생증 바코드 (머리글이 없으면 이 순서로 읽어요).'}</p>
+  <input type="file" id="imF" accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsm" aria-label="파일 선택">
+  <div id="imSheetBox" style="display:none"><label for="imSheet">어느 시트를 가져올까요?</label><select id="imSheet"></select></div>
+  <label for="imT">또는 붙여 넣기</label><textarea id="imT" rows="5"></textarea>
+  ${isB?`<p class="muted">6자리 바코드(중복본) 줄은 원래 책과 한 책으로 묶여요. 이미 있는 책은 중복본 번호만 더해지고, 같은 파일을 다시 가져와도 권수가 늘어나지 않아요.</p>`:''}
+  <div id="imP" class="muted" style="margin-top:10px"></div>
+  <div class="acts"><button value="cancel" class="ghost">닫기</button><button value="go" id="imGo" disabled>가져오기</button></div>`,
+  async()=>{
+    const objs=toObjs(rows,kind),p=$('#imP');p.textContent='저장 중… 잠시만 기다려 주세요';
+    try{
+      if(isB){const gs=groupBooks(objs),mode='merge';let added=0,merged=0,skipped=0;
+        const CH=700;
+        for(let i=0;i<gs.length;i+=CH){p.textContent=`저장 중… ${Math.min(i+CH,gs.length).toLocaleString()} / ${gs.length.toLocaleString()}종 (창을 닫지 마세요)`;const r=await api('importBooks',{groups:gs.slice(i,i+CH),mode});added+=r.added;merged+=r.merged;skipped+=r.skipped}
+        p.textContent='목록을 다시 불러오는 중…';await refresh(true,true);
+        toast(`새 책 ${added.toLocaleString()}종${merged?`, 중복본·권수 반영 ${merged}종`:''}${skipped?`, 바뀐 것 없음 ${skipped}종`:''}`)}
+      else{const ss=objs.filter(o=>(o.name||'').trim());const r=await api('importStudents',{list:ss});await refresh(true,true);toast(`학생 ${r.added}명 추가${r.skipped?` (이미 있는 ${r.skipped}명 건너뜀)`:''}`)}
+    }catch(e){p.textContent=(e.message||'저장하지 못했어요.')+' 같은 파일을 다시 가져오면 빠진 부분만 이어서 들어가요.';return false}
+  });
+  const preview=()=>{const objs=toObjs(rows,kind),p=$('#imP');$('#imGo').disabled=!objs.length;
+    if(!objs.length){p.textContent=rows.length?'읽을 수 있는 줄이 없어요. 머리글을 확인해 주세요.':'';return}
+    if(isB){const gs=groupBooks(objs),w=gs.warn,ex=gs.filter(existingBook).length,tot=gs.reduce((a,b)=>a+b.n,0),noAr=gs.filter(g=>g.ar===null).length,noBc=gs.filter(g=>!g.bc).length;
+      const notes=[ex?`이미 있는 책 ${ex.toLocaleString()}종`:'',w.copies?`중복본(6자리) ${w.copies}줄은 원래 책에 묶음`:'',w.dupRows?`같은 바코드 줄 ${w.dupRows}개는 권수로 합침`:'',w.noTitle?`제목 없는 줄 ${w.noTitle}개는 건너뜀`:'',noBc?`바코드 없는 책 ${noBc}종`:'',w.noQuiz?`퀴즈 번호 없음 ${w.noQuiz}종`:'',noAr?`BL 없음 ${noAr}종`:''].filter(Boolean);
+      p.innerHTML=`<b>${objs.length.toLocaleString()}줄 → 책 ${gs.length.toLocaleString()}종, 총 ${tot.toLocaleString()}권</b>${notes.length?'<br>'+notes.join(' · '):''}${w.badBl.length?`<br><span style="color:var(--bad)">BL을 숫자로 읽을 수 없는 책: ${w.badBl.slice(0,3).map(esc).join(', ')}${w.badBl.length>3?` 외 ${w.badBl.length-3}개`:''} — BL을 비워서 가져와요. 나중에 고쳐 주세요.</span>`:''}<br>예: ${gs.slice(0,3).map(g=>`${esc(g.title)} (바코드 ${esc(g.bc||'-')}, 퀴즈 ${esc(g.quiz||'-')}, BL ${esc(g.ar??'-')})`).join(' / ')}`}
+    else p.innerHTML=`<b>학생 ${objs.filter(o=>o.name).length}명</b><br>예: ${objs.slice(0,4).map(o=>`${esc(o.name)} ${esc(o.cls)}`).join(' / ')}`};
+  $('#imF').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#imP').textContent='읽는 중…';
+    try{rows=await readFile(f);
+      const box=$('#imSheetBox');
+      if(lastWb&&lastWb.names.length>1){box.style.display='block';$('#imSheet').innerHTML=lastWb.names.map(n=>`<option${n===lastWb.pick?' selected':''}>${esc(n)}</option>`).join('')}else box.style.display='none';
+      preview()}catch(err){$('#imP').textContent='파일을 읽지 못했어요. CSV로 저장해서 다시 시도해 보세요.'}};
+  $('#imSheet').onchange=e=>{if(!lastWb)return;rows=sheetRows(lastWb.X,lastWb.wb.Sheets[e.target.value]);preview()};
+  $('#imT').oninput=e=>{rows=parseCSV(e.target.value);preview()};
+}
+$('#impBook').onclick=()=>importDlg('books');
+$('#impStu').onclick=()=>importDlg('students');
+
+/* ---------- Clib 옮기기 ---------- */
+let clibData=null;
+const clibMs=v=>{const t=String(v??'').trim();if(!t)return 0;const m=t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);if(!m)return 0;return new Date(+m[1],m[2]-1,+m[3],m[4]?+m[4]:0,m[5]?+m[5]:0,m[6]?+m[6]:0).getTime()};
+$('#clibF').onchange=async e=>{const f=e.target.files[0];clibData=null;$('#clibGo').disabled=true;if(!f)return;const p=$('#clibP');p.textContent='읽는 중…';
+  try{const X=await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');const wb=X.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
+    const rows=n=>wb.Sheets[n]?sheetRows(X,wb.Sheets[n]).slice(1).filter(r=>r.some(x=>String(x).trim())):null;
+    const st=rows('학생'),ln=rows('대출중'),ps=rows('지난기록');
+    if(!st||!ln||!ps){p.textContent='Clib_옮기기 파일이 아니에요. 학생 / 대출중 / 지난기록 시트가 있어야 해요.';return}
+    clibData={students:st.map(r=>({code:String(r[0]).trim(),name:String(r[1]).trim(),cls:String(r[2]).trim(),note:String(r[3]||'').trim()})).filter(x=>x.code&&x.name),
+      loans:ln.map(r=>({bc:String(r[0]).trim(),code:String(r[1]).trim(),outAt:clibMs(r[4]),dueAt:clibMs(r[5])+DAY-1000})).filter(x=>x.bc&&x.code),
+      past:ps.map(r=>({code:String(r[0]).trim(),items:String(r[3]||'')})).filter(x=>x.code&&x.items)};
+    const late=clibData.loans.filter(l=>l.dueAt<Date.now()).length,pairs=clibData.past.reduce((a,x)=>a+x.items.split(',').length,0);
+    p.innerHTML=`<b>학생 ${clibData.students.length}명 · 빌려 간 책 ${clibData.loans.length}권</b>${late?` (연체 ${late}권)`:''} · 지난 기록 ${clibData.past.length}명, ${pairs.toLocaleString()}권`+(S.books.size?'':'<br><span style="color:var(--bad)">도서 목록이 비어 있어요. 먼저 도서 목록을 가져와 주세요.</span>');
+    $('#clibGo').disabled=!S.books.size}
+  catch(err){p.textContent='파일을 읽지 못했어요.'}};
+$('#clibGo').onclick=async()=>{if(!clibData)return;const p=$('#clibP'),bt=$('#clibGo');bt.disabled=true;
+  try{p.textContent='1/3 학생 옮기는 중…';const a=await api('clibStudents',{list:clibData.students});
+    p.textContent='2/3 빌려 간 책 옮기는 중…';const b=await api('clibLoans',{list:clibData.loans});
+    let pairs=0,noBook=0;const CH=40;
+    for(let i=0;i<clibData.past.length;i+=CH){p.textContent=`3/3 지난 기록 옮기는 중… ${Math.min(i+CH,clibData.past.length)} / ${clibData.past.length}명 (창을 닫지 마세요)`;const r=await api('clibPast',{list:clibData.past.slice(i,i+CH),first:i===0});pairs+=r.pairs;noBook+=r.noBook}
+    await refresh(true,true);
+    const hard=b.problems.filter(x=>!x.soft),soft=b.problems.filter(x=>x.soft);
+    p.innerHTML=`<b>다 옮겼어요.</b><br>학생: 새로 ${a.added}명${a.updated?`, 정보 바뀐 ${a.updated}명`:''}<br>빌려 간 책: ${b.added}권${b.skipped?` (이미 있던 ${b.skipped}권 건너뜀)`:''}<br>지난 기록: ${pairs.toLocaleString()}권${noBook?` (도서 목록에 없는 바코드 ${noBook}건 제외)`:''}`
+      +(hard.length?`<br><span style="color:var(--bad)">옮기지 못한 대출 ${hard.length}건:</span><br>${hard.slice(0,20).map(x=>esc(`${x.bc} · 학생 ${x.code} · ${x.title||''} — ${x.why}`)).join('<br>')}`:'')
+      +(soft.length?`<br><span style="color:#b26a00">확인 필요 ${soft.length}건:</span><br>${soft.slice(0,20).map(x=>esc(`${x.bc} · ${x.title||''} — ${x.why}`)).join('<br>')}`:'');
+    toast('Clib 자료를 옮겼어요')}
+  catch(e){p.textContent=(e.message||'옮기지 못했어요.')+' 같은 파일로 다시 시도하면 빠진 부분만 들어가요.';bt.disabled=false}};
+$('#clearLoans').onclick=()=>{
+  openDlg(`<h2>대출 기록을 모두 비울까요?</h2><p>지금 빌려 간 책 ${S.open.length}권의 기록과 Clib에서 옮긴 지난 기록이 모두 지워져요. 책과 학생은 그대로예요.</p><label for="clr">계속하려면 <b>비우기</b>라고 입력하세요</label><input id="clr" autocomplete="off"><p id="clrE" style="color:var(--bad)"></p><div class="acts"><button value="cancel" class="ghost">취소</button><button value="ok" class="danger">모두 비우기</button></div>`,
+  async()=>{if($('#clr').value.trim()!=='비우기'){$('#clrE').textContent='“비우기”라고 입력해 주세요.';return false}
+    const r=await act('clearLoans',{confirm:'비우기'});if(r){await refresh(true,true);toast('대출 기록을 비웠어요')}})};
+
+/* ---------- settings ---------- */
+const inviteUrl=()=>location.origin+location.pathname+'?s='+encodeURIComponent(S.url);
+function fillCfg(){
+  $('#invite').textContent=S.url?inviteUrl():'';
+  if(document.activeElement&&document.activeElement.closest('#cfgF'))return;
+  $('#cName').value=S.cfg.name;$('#cDays').value=S.cfg.days;$('#cMax').value=S.cfg.max;
+}
+$('#cfgF').onsubmit=async e=>{e.preventDefault();
+  const r=await act('saveConfig',{cfg:{name:$('#cName').value,days:$('#cDays').value,max:$('#cMax').value}});
+  if(r){document.activeElement.blur();fillCfg();toast('설정을 저장했어요')}};
+$('#copyInvite').onclick=async()=>{try{await navigator.clipboard.writeText(inviteUrl());toast('초대 링크를 복사했어요')}catch(e){const r=document.createRange();r.selectNodeContents($('#invite'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('링크를 길게 눌러 복사해 주세요')}};
+
+/* ---------- boot ---------- */
+{
+  const p=new URLSearchParams(location.search),s=p.get('s');
+  if(s&&/^https:\/\/script\.google(usercontent)?\.com\//.test(s)){if(s!==S.url){S.url=s;LS.set('lib.url',s)}history.replaceState(null,'',location.pathname+location.hash)}
+}
+show(location.hash.slice(1)||'desk');
+if(!S.url||!S.pin)showGate();
+else{setConn('불러오는 중…');refresh()}
+}
+</script>
+</body>
+</html>
