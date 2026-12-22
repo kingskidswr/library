@@ -931,8 +931,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-newbc]');i
 $('#invApply').onclick=async()=>{
   const x=invNumbers();
   if(!x.done)return toast('아직 센 책이 없어요.',1);
-  if(!await ask(`센 책 ${x.done.toLocaleString()}종의 권수를 도서 목록에 반영할까요? 아직 안 센 ${x.todo.toLocaleString()}종은 지금 권수 그대로 둬요. 대출 중인 권이 있으면 그 권 번호보다 줄이지 않아요.`,'반영하기'))return;
-  try{const r=await api('invApply');await refresh(true,true);toast(`${r.updated.toLocaleString()}종의 권수를 바꿨어요${r.kept?` (대출 중이라 그대로 둔 책 ${r.kept}종)`:''}`)}catch(e){if(e.error!=='pin')toast(e.message||'반영하지 못했어요',1)}
+  if(!await ask(`센 책 ${x.done.toLocaleString()}종의 권수를 도서 목록에 반영할까요? 아직 안 센 ${x.todo.toLocaleString()}종은 지금 권수 그대로 둬요. 지금 대출 중인 권은 책장에 없으니 센 권수에 더해서 반영해요.`,'반영하기'))return;
+  try{const r=await api('invApply');await refresh(true,true);toast(`${r.updated.toLocaleString()}종의 권수를 바꿨어요${r.kept?` (권 번호 때문에 조금 더 크게 둔 책 ${r.kept}종)`:''}`)}catch(e){if(e.error!=='pin')toast(e.message||'반영하지 못했어요',1)}
 };
 $('#invReset').onclick=async()=>{
   const x=invNumbers();
