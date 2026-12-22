@@ -628,9 +628,14 @@ function renderStu(){
   if(!s){S.stu=null;el.innerHTML=S.myCls?classGrid(S.myCls):`<div class="empty">대출하려면 먼저 학생을 고르세요.<br>반납은 학생을 고르지 않아도 돼요.<br><br>위에서 <b>반</b>을 누르면 반 아이들이 한눈에 보여요.</div>`;return}
   const mine=S.open.filter(l=>l.studentId===s.id).sort((a,b)=>a.dueAt-b.dueAt);
   const hist=el.querySelector('#hist');const keep=hist&&hist.dataset.sid===s.id?hist.innerHTML:'';
-  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div>${s.note?`<div class="cnt">읽기 레벨 메모: <b style="color:var(--ink)">${esc(s.note)}</b></div>`:''}</div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuClear">${S.myCls?'↩ '+esc(S.myCls)+' 반 전체 보기':'선택 해제'}</button></div></div>
+  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div><div class="cnt" id="noteBox">읽기 레벨 메모: ${s.note?`<b style="color:var(--ink)">${esc(s.note)}</b>`:'<span>없음</span>'} <button type="button" class="ghost sm" id="noteEdit" style="min-height:28px;padding:0 10px;margin-left:4px">${s.note?'수정':'+ 추가'}</button></div></div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuClear">${S.myCls?'↩ '+esc(S.myCls)+' 반 전체 보기':'선택 해제'}</button></div></div>
   ${mine.length?mine.map(l=>loanRow(l)).join(''):'<div class="empty">빌려 간 책이 없어요.</div>'}
   <button class="ghost" id="stuHist" style="width:100%;margin-top:10px">${keep?'지난 기록 접기 ▴':'지난 기록 보기 ▾'}</button><div id="hist" data-sid="${esc(s.id)}">${keep}</div>`;
+  $('#noteEdit').onclick=()=>{const box=$('#noteBox');box.innerHTML=`<span style="display:flex;gap:6px;align-items:center;margin-top:4px"><input id="noteIn" value="${esc(s.note||'')}" placeholder="예: 2.6-3.0" maxlength="60" style="min-height:34px;padding:4px 10px;font-size:14px;max-width:220px"><button type="button" class="sm" id="noteSave" style="min-height:34px">저장</button><button type="button" class="ghost sm" id="noteCancel" style="min-height:34px">취소</button></span>`;
+    const inp=$('#noteIn');inp.focus();inp.select();
+    const save=async()=>{const v=inp.value.trim();$('#noteSave').disabled=true;const r=await act('setNote',{id:s.id,note:v});if(r){S.students.set(r.student.id,{...s,note:r.student.note});toast('메모를 저장했어요')}renderStu()};
+    $('#noteSave').onclick=save;$('#noteCancel').onclick=()=>renderStu();
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}if(e.key==='Escape')renderStu()}};
   $('#stuClear').onclick=()=>{S.stu=null;renderStu();$('#stuQ').focus()};
   $('#stuHist').onclick=()=>{const h=$('#hist');if(h.innerHTML.trim()){h.innerHTML='';$('#stuHist').textContent='지난 기록 보기 ▾'}else{$('#stuHist').textContent='지난 기록 접기 ▴';history_(s.id)}};
 }
