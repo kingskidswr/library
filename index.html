@@ -74,7 +74,8 @@ main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) calc(64px + env(s
 .stu .who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--teal2)}
 .stu .who h3{font-size:24px}
 .cnt{font-size:14px;color:var(--mute)}
-.clsrow{display:flex;gap:8px;align-items:center;margin-bottom:10px}.clsrow select{flex:1;min-height:44px}
+.depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:8px}.depts button{min-height:46px;font-size:16px;background:transparent;color:var(--ink);border:1px solid var(--line)}.depts button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.clsbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-bottom:10px}.clsbtns button{min-height:42px;padding:4px;font-size:15px;background:transparent;color:var(--ink);border:1px solid var(--line)}.clsbtns button.on{background:var(--teal2);border-color:var(--teal);font-weight:700}
 .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 .kid{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:74px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
 .kid b{font-size:16px}.kid small{color:var(--mute);font-size:12.5px}.kid .bd{display:flex;gap:4px;flex-wrap:wrap}
@@ -164,7 +165,8 @@ code.box{display:block;padding:10px 12px;background:var(--bg);border:1px solid v
   <div class="desk">
     <div class="panel">
       <div class="step"><b>1</b><h2>학생 선택</h2></div>
-      <div class="clsrow"><label for="myCls" style="margin:0;white-space:nowrap">우리 반</label><select id="myCls" aria-label="우리 반 고르기"></select></div>
+      <div id="deptRow" class="depts"></div>
+      <div id="clsBtns" class="clsbtns"></div>
       <div class="inrow">
         <input id="stuQ" autocomplete="off" placeholder="이름 입력 또는 학생증 바코드" aria-label="학생 검색">
         <button class="cam ghost" data-cam="student" aria-label="카메라로 학생증 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -469,14 +471,21 @@ function render(){
 }
 
 /* ---------- 반 ---------- */
-S.myCls=LS.get('lib.cls')||'';
+S.myCls=LS.get('lib.cls')||'';S.myDept=LS.get('lib.dept')||'';
 const clsList=()=>[...new Set([...S.students.values()].filter(s=>!s.state&&s.cls).map(s=>s.cls))].sort((a,b)=>a.localeCompare(b));
+const deptOf=c=>(S.cfg.depts||{})[c]||'기타';
 function fillClsSelects(){
-  const cl=clsList(),key=cl.join('|');if(S._clsKey===key)return;S._clsKey=key;
-  const opts=(all)=>`<option value="">${all}</option>`+cl.map(c=>`<option>${esc(c)}</option>`).join('');
-  $('#myCls').innerHTML=opts('— 전체 (반 고르지 않음) —');$('#myCls').value=cl.includes(S.myCls)?S.myCls:'';
-  const lc=$('#loanCls');if(lc){const v=lc.value;lc.innerHTML=opts('모든 반');lc.value=cl.includes(v)?v:''}
+  const cl=clsList(),ds=[...new Set(cl.map(deptOf))].sort((a,b)=>(a==='기타')-(b==='기타')||a.localeCompare(b));
+  if(!ds.includes(S.myDept))S.myDept=ds[0]||'';
+  if(S.myCls&&!cl.includes(S.myCls))S.myCls='';
+  const key=cl.join('|')+'#'+ds.join('|')+'#'+S.myDept+'#'+S.myCls;
+  if(S._clsKey!==key){S._clsKey=key;
+    $('#deptRow').innerHTML=ds.length>1?ds.map(d=>`<button type="button" data-dept="${esc(d)}" class="${d===S.myDept?'on':''}" aria-pressed="${d===S.myDept}">${esc(d)}</button>`).join(''):'';
+    $('#clsBtns').innerHTML=cl.filter(c=>deptOf(c)===S.myDept).map(c=>`<button type="button" data-cls="${esc(c)}" class="${c===S.myCls?'on':''}" aria-pressed="${c===S.myCls}">${esc(c)}</button>`).join('');}
+  const lc=$('#loanCls');if(lc&&lc.dataset.k!==cl.join('|')){const v=lc.value;lc.dataset.k=cl.join('|');lc.innerHTML='<option value="">모든 반</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join('');lc.value=cl.includes(v)?v:''}
 }
+$('#deptRow').onclick=e=>{const b=e.target.closest('[data-dept]');if(!b)return;S.myDept=b.dataset.dept;LS.set('lib.dept',S.myDept);if(S.myCls&&deptOf(S.myCls)!==S.myDept)S.myCls='';LS.set('lib.cls',S.myCls);S.stu=null;renderStu()};
+$('#clsBtns').onclick=e=>{const b=e.target.closest('[data-cls]');if(!b)return;S.myCls=b.dataset.cls===S.myCls?'':b.dataset.cls;LS.set('lib.cls',S.myCls);S.stu=null;renderStu()};
 function classGrid(c){
   const kids=[...S.students.values()].filter(s=>!s.state&&s.cls===c).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const t0=today0();let tot=0,lt=0;
@@ -484,7 +493,6 @@ function classGrid(c){
     return `<button type="button" class="kid${late?' late':''}" data-kid="${esc(s.id)}"><b>${esc(s.name)}</b>${s.note?`<small>📝 ${esc(s.note)}</small>`:''}<span class="bd"><span>${m.length}권</span>${late?`<span class="no">연체 ${late}</span>`:''}${due?`<span class="td">오늘 반납 ${due}</span>`:''}</span></button>`}).join('');
   return `<div class="cnt">${esc(c)} · ${kids.length}명 · ${tot}권 대출 중${lt?` · <b style="color:var(--bad)">연체 ${lt}권</b>`:''}</div>${kids.length?`<div class="kids">${cards}</div>`:'<div class="empty">이 반 학생이 없어요.</div>'}`;
 }
-$('#myCls').onchange=e=>{S.myCls=e.target.value;LS.set('lib.cls',S.myCls);S.stu=null;renderStu()};
 $('#stuCard').addEventListener('click',e=>{const k=e.target.closest('[data-kid]');if(k)selectStu(k.dataset.kid)});
 
 /* ---------- desk: students ---------- */
@@ -512,10 +520,10 @@ function loanRow(l,withStu){
 function renderStu(){
   const el=$('#stuCard');const s=S.stu&&S.students.get(S.stu);
   fillClsSelects();
-  if(!s){S.stu=null;el.innerHTML=S.myCls?classGrid(S.myCls):`<div class="empty">대출하려면 먼저 학생을 고르세요.<br>반납은 학생을 고르지 않아도 돼요.<br><br>위에서 <b>우리 반</b>을 고르면 반 아이들이 한눈에 보여요.</div>`;return}
+  if(!s){S.stu=null;el.innerHTML=S.myCls?classGrid(S.myCls):`<div class="empty">대출하려면 먼저 학생을 고르세요.<br>반납은 학생을 고르지 않아도 돼요.<br><br>위에서 <b>반</b>을 누르면 반 아이들이 한눈에 보여요.</div>`;return}
   const mine=S.open.filter(l=>l.studentId===s.id).sort((a,b)=>a.dueAt-b.dueAt);
   const hist=el.querySelector('#hist');const keep=hist&&hist.dataset.sid===s.id?hist.innerHTML:'';
-  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div>${s.note?`<div class="cnt" style="color:var(--ink)">📝 ${esc(s.note)}</div>`:''}</div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuHist">지난 기록</button><button class="sm ghost" id="stuClear">${S.myCls?'← 우리 반':'선택 해제'}</button></div></div>
+  el.innerHTML=`<div class="who"><div><h3>${esc(s.name)}</h3><div class="cnt">${esc(s.cls)} · ${mine.length} / ${esc(S.cfg.max)}권 대출 중</div>${s.note?`<div class="cnt" style="color:var(--ink)">📝 ${esc(s.note)}</div>`:''}</div><div style="display:flex;gap:6px"><button class="sm ghost" id="stuHist">지난 기록</button><button class="sm ghost" id="stuClear">${S.myCls?'← '+esc(S.myCls)+' 반':'선택 해제'}</button></div></div>
   ${mine.length?mine.map(l=>loanRow(l)).join(''):'<div class="empty">빌려 간 책이 없어요.</div>'}<div id="hist" data-sid="${esc(s.id)}">${keep}</div>`;
   $('#stuClear').onclick=()=>{S.stu=null;renderStu();$('#stuQ').focus()};
   $('#stuHist').onclick=()=>history_(s.id);
