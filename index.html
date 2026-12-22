@@ -202,7 +202,7 @@ input,select,textarea{border-radius:9px;border-color:#D5DEDB}
   <div class="brand">
     <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#00625F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2"/><path d="M8 7h6"/></svg></span>
     <div><h1 id="libName">우리 원 도서관</h1><small id="conn">연결 중…</small></div>
-    <button type="button" id="adminBtn" style="margin-left:10px">🔒 원장</button>
+    <button type="button" id="adminBtn" style="margin-left:10px">🔒 관리자</button>
   </div>
   <nav id="tabs">
     <button data-v="desk" class="on">대출·반납</button>
@@ -218,7 +218,7 @@ input,select,textarea{border-radius:9px;border-color:#D5DEDB}
 <section id="v-desk" class="view on">
   <div class="desk">
     <div class="panel">
-      <div class="step"><b>1</b><h2>학생 선택</h2></div>
+      <div class="step" style="display:flex;justify-content:space-between;align-items:flex-start"><div><b>1</b><h2>학생 선택</h2></div><button type="button" class="ghost sm" id="homeBtn">처음 화면으로</button></div>
       <div id="deptRow" class="depts"></div>
       <div id="clsBtns" class="clsbtns"></div>
       <div class="inrow">
@@ -236,7 +236,7 @@ input,select,textarea{border-radius:9px;border-color:#D5DEDB}
         <button class="cam" data-cam="book" aria-label="카메라로 책 바코드 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       </div>
       <div id="scanPick" class="picks"></div>
-      <div id="scanMsg" class="receipt"><div class="muted">같은 책이 여러 권이어도 같은 바코드를 그대로 찍으면 돼요. 남은 권이 있으면 다음 권이 자동으로 대출돼요. 핸드폰에서는 카메라 버튼을 누르고 바코드를 비추세요.</div></div>
+      <div id="scanMsg" class="receipt"><div class="muted">왼쪽에서 아이를 고른 뒤, 책 바코드를 찍으세요. 반납은 위에서 <b>반납</b>을 누르고 찍으면 돼요.</div></div>
     </div>
   </div>
 </section>
@@ -322,8 +322,8 @@ input,select,textarea{border-radius:9px;border-color:#D5DEDB}
     <div class="acts"><button>저장</button></div>
   </form>
   <div class="sec panel" style="max-width:600px">
-    <h2>원장님 모드</h2>
-    <p class="muted">책·학생 정보 고치기, 가져오기, 설정은 <b>원장님 PIN</b>으로만 할 수 있어요. 선생님들은 대출·반납·연장만 해요. 공용 컴퓨터에서는 위쪽 <b>🔒 원장</b> 버튼으로 잠깐 열고, 다 쓰면 다시 잠그세요 (10분 동안 아무것도 안 하면 저절로 잠겨요). 두 PIN은 구글 시트의 “설정” 시트(pin, adminPin)에서 바꿀 수 있어요.</p>
+    <h2>관리자 모드</h2>
+    <p class="muted">책·학생 정보 고치기, 가져오기, 설정은 <b>관리자 PIN</b>으로만 할 수 있어요. 선생님들은 대출·반납·연장만 해요. 공용 컴퓨터에서는 위쪽 <b>🔒 관리자</b> 버튼으로 잠깐 열고, 다 쓰면 다시 잠그세요 (10분 동안 아무것도 안 하면 저절로 잠겨요). 두 PIN은 구글 시트의 “설정” 시트(pin, adminPin)에서 바꿀 수 있어요.</p>
   </div>
   <div class="sec panel admin-only" style="max-width:600px">
     <h2>선생님 초대</h2>
@@ -349,7 +349,7 @@ input,select,textarea{border-radius:9px;border-color:#D5DEDB}
   </div>
   <div class="sec panel" style="max-width:600px">
     <h2>이 기기</h2>
-    <p class="muted">모든 데이터는 원장님 구글 시트(도서·학생·대출기록 시트)에 저장돼요. 시트를 직접 열어 확인할 수 있고, 시트의 “버전 기록”으로 예전 상태를 되돌릴 수도 있어요. PIN을 바꾸려면 시트의 “설정” 시트에서 pin 값을 고치세요.</p>
+    <p class="muted">모든 데이터는 관리자 구글 시트(도서·학생·대출기록 시트)에 저장돼요. 시트를 직접 열어 확인할 수 있고, 시트의 “버전 기록”으로 예전 상태를 되돌릴 수도 있어요. PIN을 바꾸려면 시트의 “설정” 시트에서 pin 값을 고치세요.</p>
     <p class="muted">핸드폰에서는 브라우저 메뉴의 <b>홈 화면에 추가</b>를 누르면 어플처럼 아이콘이 생겨요.</p>
     <div class="acts" style="justify-content:flex-start"><button class="ghost" id="reload">지금 새로고침</button><button class="ghost" id="logout" style="color:var(--bad)">이 기기에서 로그아웃</button></div>
   </div>
@@ -359,7 +359,7 @@ input,select,textarea{border-radius:9px;border-color:#D5DEDB}
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <form class="panel" id="gateF">
     <h2 id="gTitle">도서관 시작하기</h2>
-    <p class="muted" id="gHelp">원장님께 받은 PIN을 입력하세요.</p>
+    <p class="muted" id="gHelp">관리자에게 받은 PIN을 입력하세요.</p>
     <div id="gUrlBox"><label for="gUrl">서버 주소 (구글 Apps Script 웹 앱 URL)</label><input id="gUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
     <label for="gPin">PIN</label><input id="gPin" inputmode="numeric" autocomplete="off" type="password">
     <p id="gErr" style="color:var(--bad);min-height:1.5em;margin:8px 0 0"></p>
@@ -481,7 +481,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function showGate(err){
   $('#gate').classList.add('on');
   $('#gUrlBox').style.display=S.url?'none':'block';
-  $('#gHelp').textContent=S.url?'원장님께 받은 PIN을 입력하세요.':'처음 한 번만 설정하면 돼요. 서버 주소와 PIN을 넣어 주세요.';
+  $('#gHelp').textContent=S.url?'관리자에게 받은 PIN을 입력하세요.':'처음 한 번만 설정하면 돼요. 서버 주소와 PIN을 넣어 주세요.';
   $('#gErr').textContent=err||'';
   setTimeout(()=>(S.url?$('#gPin'):$('#gUrl')).focus(),50);
 }
@@ -538,18 +538,18 @@ function render(){
   if(S.view==='setup')fillCfg();
 }
 
-/* ---------- 원장님 모드 ---------- */
+/* ---------- 관리자 모드 ---------- */
 S.role='teacher';S.apin='';S.flags=[];let adminTimer=0;
-function setRole(r){S.role=r||'teacher';document.body.classList.toggle('admin',S.role==='admin');$('#adminBtn').textContent=S.role==='admin'?(S.apin?'🔓 원장 모드 · 잠그기':'원장'):'🔒 원장';$('#adminBtn').disabled=S.role==='admin'&&!S.apin;renderFlags()}
+function setRole(r){S.role=r||'teacher';document.body.classList.toggle('admin',S.role==='admin');$('#adminBtn').textContent=S.role==='admin'?(S.apin?'🔓 관리자 모드 · 잠그기':'관리자'):'🔒 관리자';$('#adminBtn').disabled=S.role==='admin'&&!S.apin;renderFlags()}
 function lockAdmin(msg){S.apin='';clearTimeout(adminTimer);setRole(LS.get('lib.role')==='admin'?'admin':'teacher');refresh(true,true);if(msg)toast(msg)}
-function touchAdmin(){if(!S.apin)return;clearTimeout(adminTimer);adminTimer=setTimeout(()=>lockAdmin('10분 동안 쓰지 않아서 원장 모드를 잠갔어요'),600000)}
+function touchAdmin(){if(!S.apin)return;clearTimeout(adminTimer);adminTimer=setTimeout(()=>lockAdmin('10분 동안 쓰지 않아서 관리자 모드를 잠갔어요'),600000)}
 document.addEventListener('pointerdown',touchAdmin);document.addEventListener('keydown',touchAdmin);
 $('#adminBtn').onclick=()=>{
-  if(S.apin){lockAdmin('원장 모드를 잠갔어요');return}
-  openDlg(`<h2>원장님 모드</h2><p class="muted">원장님 PIN을 넣으면 책·학생 정보 고치기와 설정을 할 수 있어요. 10분 동안 쓰지 않으면 저절로 잠겨요.</p><label for="aP">원장님 PIN</label><input id="aP" type="password" inputmode="numeric" autocomplete="off"><p id="aE" style="color:var(--bad)"></p><div class="acts"><button value="cancel" class="ghost">취소</button><button value="ok">열기</button></div>`,
+  if(S.apin){lockAdmin('관리자 모드를 잠갔어요');return}
+  openDlg(`<h2>관리자 모드</h2><p class="muted">관리자 PIN을 넣으면 책·학생 정보 고치기와 설정을 할 수 있어요. 10분 동안 쓰지 않으면 저절로 잠겨요.</p><label for="aP">관리자 PIN</label><input id="aP" type="password" inputmode="numeric" autocomplete="off"><p id="aE" style="color:var(--bad)"></p><div class="acts"><button value="cancel" class="ghost">취소</button><button value="ok">열기</button></div>`,
   async()=>{const v=$('#aP').value.trim();if(!v){$('#aE').textContent='PIN을 입력해 주세요.';return false}
-    try{const r=await api('ping',{apin:v},{noGate:1});if(r.role!=='admin')throw{message:'원장님 PIN이 맞지 않아요.'};S.apin=v;setRole('admin');touchAdmin();await refresh(true,true);toast('원장 모드를 열었어요')}
-    catch(e){$('#aE').textContent=e.message||'원장님 PIN이 맞지 않아요.';return false}});
+    try{const r=await api('ping',{apin:v},{noGate:1});if(r.role!=='admin')throw{message:'관리자 PIN이 맞지 않아요.'};S.apin=v;setRole('admin');touchAdmin();await refresh(true,true);toast('관리자 모드를 열었어요')}
+    catch(e){$('#aE').textContent=e.message||'관리자 PIN이 맞지 않아요.';return false}});
   setTimeout(()=>$('#aP').focus(),30)};
 function renderFlags(){
   const box=$('#flagBox');if(!box)return;
@@ -563,6 +563,16 @@ document.addEventListener('click',async e=>{
   try{if(p){const b=S.books.get(f.bookId);const r=await api('saveBook',{book:{...b,n:b.n+1}});S.books.set(r.book.id,r.book);reindex();toast(`${b.title} — ${r.book.n}권으로 늘렸어요`)}
     const r2=await api('resolveFlag',{id:f.id});S.flags=r2.flags||[];render()}catch(er){toast(er.message||'처리하지 못했어요',1);(p||d).disabled=false}});
 
+/* ---------- 처음 화면으로 (다음 선생님을 위해) ---------- */
+function resetDesk(){
+  S.stu=null;S.myCls='';LS.set('lib.cls','');
+  $('#stuQ').value='';$('#stuPick').innerHTML='';$('#scan').value='';$('#scanPick').innerHTML='';
+  const m=$('#scanMsg');m.className='receipt';m.innerHTML='<div class="muted">왼쪽에서 아이를 고른 뒤, 책 바코드를 찍으세요. 반납은 위에서 <b>반납</b>을 누르고 찍으면 돼요.</div>';
+  if(S.mode!=='out')setMode('out');show('desk');renderStu();window.scrollTo(0,0);
+}
+$('#homeBtn').onclick=resetDesk;
+document.querySelector('.brand').style.cursor='pointer';
+document.querySelector('.brand').addEventListener('click',e=>{if(!e.target.closest('#adminBtn'))resetDesk()});
 /* ---------- 반 ---------- */
 S.myCls=LS.get('lib.cls')||'';S.myDept=LS.get('lib.dept')||'';
 const clsList=()=>[...new Set([...S.students.values()].filter(s=>!s.state&&s.cls).map(s=>s.cls))].sort((a,b)=>a.localeCompare(b));
@@ -703,7 +713,7 @@ async function doLoan(b,copy,force){
     if(e.error==='max'){msg('warn',e.message,`<div class="en">${esc(b.title)}</div>`);setPicks([{html:'그래도 대출하기',fn:()=>doLoan(b,copy,1)}]);return}
     if(e.error==='readBefore'){msg('warn','예전에 읽은 책이에요',`<div class="en ttl">${esc(b.title)}</div><div>${esc(s.name)} 학생이 ${ymd(e.lastOut)}에 빌린 적이 있어요${e.lastIn?` (${ymd(e.lastIn)} 반납)`:' (Clib 기록)'}. 다시 빌려줄까요?</div>`);setPicks([{html:'그래도 대출하기',fn:()=>doLoan(b,copy,1)}]);return}
     if(e.error==='allout'){const ls=(e.who||[]).sort((a,c)=>a.dueAt-c.dueAt);
-      if(S.role!=='admin'){msg('warn','모든 권이 대출 중으로 되어 있어요',`<div class="en ttl">${esc(b.title)}</div><div>지금 기록: ${ls.map(l=>`${esc(l.studentName)}(${fmt(l.dueAt)}까지)`).join(', ')}</div><div class="muted">원장님께 확인 요청이 자동으로 남았어요. 원장님이 권수를 고치면 빌려 갈 수 있어요. 오늘은 다른 책을 골라 주세요.</div>`);return}
+      if(S.role!=='admin'){msg('warn','모든 권이 대출 중으로 되어 있어요',`<div class="en ttl">${esc(b.title)}</div><div>지금 기록: ${ls.map(l=>`${esc(l.studentName)}(${fmt(l.dueAt)}까지)`).join(', ')}</div><div class="muted">관리자에게 확인 요청이 자동으로 남았어요. 관리자가 권수를 고치면 빌려 갈 수 있어요. 오늘은 다른 책을 골라 주세요.</div>`);return}
       msg('warn','모든 권이 대출 중으로 되어 있어요',`<div class="en ttl">${esc(b.title)}</div><div>지금 기록: ${ls.map(l=>`${esc(l.studentName)}(${fmt(l.dueAt)}까지)`).join(', ')}</div><div class="muted">손에 책이 있다면 아래에서 고르세요.</div>`);
       setPicks([{html:`같은 책이 <b>한 권 더</b> 있어요 → 권수를 ${esc(b.n+1)}권으로 늘리고 대출`,fn:async()=>{try{const r=await api('saveBook',{book:{...b,n:b.n+1}});S.books.set(r.book.id,r.book);reindex();doLoan(r.book,0,force)}catch(er){msg('warn',er.message||'권수를 바꾸지 못했어요','')}}},
         ...ls.map(l=>({html:`<b>${esc(l.studentName)}</b> 학생 책은 이미 돌아왔어요 → 반납 처리하고 대출`,fn:async()=>{try{await api('return',{loanId:l.id});doLoan(b,0,force)}catch(er){msg('warn',er.message||'반납 처리하지 못했어요','')}}}))]);return}
